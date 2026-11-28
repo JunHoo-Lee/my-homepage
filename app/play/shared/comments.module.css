@@ -1,0 +1,171 @@
+/*
+ * Hosts theme the thread with these variables:
+ *   --cm-ink     text            --cm-muted   secondary text
+ *   --cm-bg      field background --cm-line   borders
+ *   --cm-accent  button          --cm-on-accent  button text
+ *   --cm-font    font family      --cm-radius  corner radius
+ */
+
+.box {
+  --_ink: var(--cm-ink, #2b2b2b);
+  --_muted: var(--cm-muted, #6b6b6b);
+  --_bg: var(--cm-bg, #ffffff);
+  --_line: var(--cm-line, rgba(0, 0, 0, 0.18));
+  --_accent: var(--cm-accent, #2673bd);
+  --_on: var(--cm-on-accent, #ffffff);
+  --_radius: var(--cm-radius, 0.6rem);
+  color: var(--_ink);
+  font-family: var(--cm-font, inherit);
+  text-align: left;
+}
+
+.form,
+.list,
+.item {
+  --_ink: var(--cm-ink, #2b2b2b);
+  --_muted: var(--cm-muted, #6b6b6b);
+  --_bg: var(--cm-bg, #ffffff);
+  --_line: var(--cm-line, rgba(0, 0, 0, 0.18));
+  --_accent: var(--cm-accent, #2673bd);
+  --_on: var(--cm-on-accent, #ffffff);
+  --_radius: var(--cm-radius, 0.6rem);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.n {
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--_line);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.form {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0 0 0.75rem;
+}
+
+.nick,
+.text {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.65rem;
+  border: 1.5px solid var(--_line);
+  border-radius: var(--_radius);
+  background: var(--_bg);
+  color: var(--_ink);
+  font: inherit;
+  font-size: 16px; /* no zoom on focus in iOS */
+  line-height: 1.35;
+}
+
+.nick {
+  max-width: 14rem;
+}
+
+.text {
+  min-height: 3.2rem;
+  resize: vertical;
+}
+
+.nick:focus,
+.text:focus {
+  border-color: var(--_accent);
+  outline: none;
+}
+
+.trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.formFoot {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.count {
+  color: var(--_muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.error {
+  flex: 1;
+  color: #c0392b;
+  font-size: 0.8rem;
+}
+
+.send {
+  margin-left: auto;
+  min-width: 4.5rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 1rem;
+  border: 0;
+  border-radius: var(--_radius);
+  background: var(--_accent);
+  color: var(--_on);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.list {
+  display: grid;
+  gap: 0.5rem;
+  max-height: var(--cm-max-height, none);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.item {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--_line);
+  border-radius: var(--_radius);
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.15rem;
+  font-size: 0.8rem;
+}
+
+.meta time {
+  color: var(--_muted);
+  font-size: 0.75rem;
+}
+
+.body {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+
+.quiet {
+  margin: 0;
+  color: var(--_muted);
+  font-size: 0.85rem;
+}

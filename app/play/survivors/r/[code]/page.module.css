@@ -1,7 +1,9 @@
 .page {
   min-height: 100vh;
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
+  gap: 1.25rem;
   padding: 1.5rem 1rem;
   background: #f3e9d8;
   color: #2b2b2b;
@@ -63,4 +65,19 @@
   color: #fff;
   font-weight: 700;
   text-decoration: none;
+}
+
+.comments {
+  --cm-ink: #2b2b2b;
+  --cm-muted: #777;
+  --cm-bg: #fffdf8;
+  --cm-line: rgba(43, 43, 43, 0.28);
+  --cm-accent: #2673bd;
+  --cm-max-height: 24rem;
+  box-sizing: border-box;
+  width: min(36rem, 100%);
+  padding: 1.1rem 1.25rem;
+  border: 2px dashed rgba(43, 43, 43, 0.45);
+  border-radius: 1rem;
+  background: rgba(255, 253, 248, 0.6);
 }

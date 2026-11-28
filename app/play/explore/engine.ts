@@ -18,7 +18,12 @@ export type ExploreCallbacks = {
   onToast(message: string): void;
   onUnderwater(under: boolean): void;
   onLock(locked: boolean): void;
+  /** the sign within reading distance (a step or two away), which then takes E over a landmark */
+  onNearSign?(id: string | null): void;
 };
+
+/** A message another player left somewhere on the island (app/play/shared/comments). */
+export type Sign = { id: string; x: number; y: number; z: number; nick: string; text: string };
 
 export type ExploreHandle = {
   landmarks: Landmark[];
@@ -36,6 +41,9 @@ export type ExploreHandle = {
   setMuted(muted: boolean): void;
   resetWorld(): void;
   lock(): void;
+  /** where a new sign would stand: a step in front of the player, on their feet's level */
+  signSpot(): { x: number; y: number; z: number } | null;
+  setSigns(signs: Sign[]): void;
   dispose(): void;
 };
 
@@ -487,6 +495,118 @@ export function createExplore(
       scene.add(sprite);
       labelSprites.set(mark.id, sprite);
       styleLandmark(mark);
+    }
+  };
+
+  // ---------------------------------------------------------- signs left by other players
+  type SignMesh = { sign: Sign; group: THREE.Group; board: THREE.Mesh; drawn: boolean };
+  const signs = new Map<string, SignMesh>();
+  const postGeometry = new THREE.BoxGeometry(0.12, 1.1, 0.12);
+  postGeometry.translate(0, 0.55, 0);
+  const boardGeometry = new THREE.BoxGeometry(1.1, 0.68, 0.08);
+  boardGeometry.translate(0, 1.2, 0);
+  const postMaterial = new THREE.MeshBasicMaterial({ color: 0x6b4a2b });
+  const blankBoard = new THREE.MeshBasicMaterial({ color: 0xa8814f });
+
+  const wrap = (ctx: CanvasRenderingContext2D, text: string, width: number, lines: number) => {
+    const out: string[] = [];
+    let line = "";
+    // break on spaces, and anywhere for scripts written without them
+    for (const word of text.replace(/\s+/g, " ").split(/(?<= )|(?=[\u3000-\u9fff\uac00-\ud7af])/)) {
+      const next = line + word;
+      if (ctx.measureText(next).width > width && line) {
+        out.push(line.trimEnd());
+        line = word.trimStart();
+        if (out.length === lines) break;
+      } else line = next;
+    }
+    if (out.length < lines && line) out.push(line);
+    if (out.length === lines && out.join(" ").length < text.length - 1) out[lines - 1] = `${out[lines - 1].replace(/.$/, "")}…`;
+    return out;
+  };
+
+  const signTexture = (sign: Sign) => {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 158;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#b08a57";
+    ctx.fillRect(0, 0, 256, 158);
+    ctx.fillStyle = "rgba(80,52,28,0.35)";
+    for (let y = 26; y < 158; y += 33) ctx.fillRect(0, y, 256, 3);
+    ctx.strokeStyle = "#5a3d22";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, 248, 150);
+    ctx.textBaseline = "top";
+    ctx.fillStyle = "#3b2414";
+    ctx.font = "700 21px 'Helvetica Neue', Helvetica, Arial, sans-serif";
+    ctx.fillText(sign.nick, 16, 14, 224);
+    ctx.font = "400 19px 'Helvetica Neue', Helvetica, Arial, sans-serif";
+    wrap(ctx, sign.text, 224, 4).forEach((line, i) => ctx.fillText(line, 16, 44 + i * 25, 224));
+    const texture = new THREE.CanvasTexture(c);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    return texture;
+  };
+
+  const setSigns = (list: Sign[]) => {
+    const keep = new Set(list.map((sign) => sign.id));
+    for (const [id, mesh] of signs) {
+      if (keep.has(id)) continue;
+      scene.remove(mesh.group);
+      if (mesh.drawn) {
+        const material = mesh.board.material as THREE.MeshBasicMaterial;
+        material.map?.dispose();
+        material.dispose();
+      }
+      signs.delete(id);
+    }
+    for (const sign of list) {
+      if (signs.has(sign.id)) continue;
+      const group = new THREE.Group();
+      const board = new THREE.Mesh(boardGeometry, blankBoard);
+      group.add(new THREE.Mesh(postGeometry, postMaterial), board);
+      group.position.set(sign.x, sign.y, sign.z);
+      group.visible = false;
+      scene.add(group);
+      signs.set(sign.id, { sign, group, board, drawn: false });
+    }
+    nearSignId = null;
+  };
+
+  // only the signs close by are drawn, and their boards painted the first time they are
+  const updateSigns = () => {
+    for (const mesh of signs.values()) {
+      const dist = Math.hypot(mesh.sign.x - player.x, mesh.sign.z - player.z);
+      mesh.group.visible = dist < 64;
+      if (dist < 40 && !mesh.drawn) {
+        mesh.board.material = new THREE.MeshBasicMaterial({ map: signTexture(mesh.sign) });
+        mesh.drawn = true;
+      }
+    }
+  };
+
+  // boards turn about the post to face the reader
+  const faceSigns = () => {
+    for (const mesh of signs.values()) {
+      if (mesh.group.visible) mesh.group.rotation.y = Math.atan2(player.x - mesh.sign.x, player.z - mesh.sign.z);
+    }
+  };
+
+  let nearSignId: string | null = null;
+  const checkSigns = () => {
+    let best: string | null = null;
+    let bestDist = 2.6;
+    for (const mesh of signs.values()) {
+      const dist = Math.hypot(mesh.sign.x - player.x, mesh.sign.z - player.z);
+      if (dist < bestDist && Math.abs(mesh.sign.y - player.y) < 3) {
+        bestDist = dist;
+        best = mesh.sign.id;
+      }
+    }
+    if (best !== nearSignId) {
+      nearSignId = best;
+      cb.onNearSign?.(best);
     }
   };
 
@@ -1162,6 +1282,8 @@ export function createExplore(
       if (slowTimer <= 0) {
         slowTimer = 0.25;
         checkLandmarks();
+        updateSigns();
+        checkSigns();
         reveal();
         const px = player.x;
         const pz = player.z;
@@ -1184,6 +1306,7 @@ export function createExplore(
 
     // camera
     camera.position.set(player.x, player.y + EYE, player.z);
+    faceSigns();
     camera.rotation.set(player.pitch, player.yaw, 0);
     const targetFov = sprinting ? 80 : 72;
     if (Math.abs(camera.fov - targetFov) > 0.1) {
@@ -1428,6 +1551,13 @@ export function createExplore(
       window.location.reload();
     },
     lock,
+    signSpot: () => {
+      if (!world) return null;
+      const x = clamp(player.x - Math.sin(player.yaw) * 1.4, 1, W - 1);
+      const z = clamp(player.z - Math.cos(player.yaw) * 1.4, 1, D - 1);
+      return { x, y: player.y, z };
+    },
+    setSigns,
     dispose: () => {
       save();
       disposed = true;

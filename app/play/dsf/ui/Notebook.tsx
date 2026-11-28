@@ -14,6 +14,7 @@ import katex from "katex";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef } from "react";
 
+import CommentBox from "../../shared/CommentBox";
 import { CREDITS, FEYNMAN, LOG, QUESTION, SITES, STATUES, type Site, type SiteId } from "../content";
 import kit from "./kit.module.css";
 
@@ -80,6 +81,14 @@ function NotePage({ site, onBack, onAll }: { site: Site; onBack(): void; onAll()
         <small>{LOG.then}</small>
         {site.verdict}
       </p>
+      <CommentBox
+        className={kit.travellers}
+        thread={`dsf:${site.id}`}
+        title="Scratched on the ruin by other travellers"
+        placeholder="What did this ruin show you?"
+        button="Scratch it"
+        empty="Nobody has written here yet."
+      />
       <div className={kit.row}>
         <button type="button" className={kit.btn} onClick={onBack}>
           {LOG.back}

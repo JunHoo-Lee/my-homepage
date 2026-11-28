@@ -930,6 +930,28 @@ button.entry b {
   font: 700 18px/25px var(--body);
 }
 
+/* what other players left at a ruin (app/play/shared/CommentBox) */
+.travellers {
+  --cm-ink: var(--paper-ink);
+  --cm-muted: var(--paper-dim);
+  --cm-bg: #fbf6fa;
+  --cm-line: rgba(42, 38, 51, 0.3);
+  --cm-accent: var(--rust);
+  --cm-on-accent: var(--paper);
+  --cm-font: var(--body);
+  --cm-radius: 0;
+  --cm-max-height: 18rem;
+  margin: 18px 0 14px;
+  padding-top: 12px;
+  border-top: calc(var(--px)) dashed rgba(42, 38, 51, 0.35);
+}
+
+.travellers h3 {
+  font: 400 22px/24px var(--label);
+  letter-spacing: 0.5px;
+  color: var(--rust);
+}
+
 .then small {
   display: block;
   color: var(--rust);

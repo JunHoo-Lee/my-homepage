@@ -124,6 +124,41 @@ To add a game for another paper: create `app/play/<slug>`, add a tile to
 `app/play/page.tsx`, set `gameLink` on the publication in `app/lib/data.ts`,
 and add the route to `app/sitemap.ts`.
 
+## Comments in the games
+
+Players can leave short messages under a nickname (no accounts):
+
+- `/play/explore`: **signs**. `N` (or the signpost button) puts up a wooden
+  sign a step in front of you; anyone who walks within a couple of blocks can
+  press `E` to read it, and every sign is a dot on the map. The engine draws
+  them (`setSigns`, `signSpot`, `onNearSign` in `engine.ts`).
+- `/play/dsf`: once a ruin is solved, its note in the Notebook shows what other
+  travellers scratched there (thread `dsf:<ruin>`).
+- `/play/survivors/r/<code>`: a shared decision letter gets a thread of
+  "reviews from the floor".
+
+Server: `app/lib/comments.ts` and `app/api/comments/route.ts` (GET a thread,
+POST a message, DELETE one as admin). Client: `app/play/shared/comments.ts`
+(`useComments`) and `app/play/shared/CommentBox.tsx` (themed per game through
+`--cm-*` CSS variables). Limits: nickname 24 characters, message 280 (signs
+140), 4 posts a minute and 40 a day per address (kept only as a salted hash),
+the newest 400 messages per thread, plus a hidden field that catches bots.
+
+Storage is Redis over the Upstash REST API (Vercel KV). To switch it on in
+production, add an Upstash Redis store to the Vercel project (Storage →
+Upstash for Redis), which sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`
+(`UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` also work). Optional:
+`COMMENTS_SALT` (any random string) and `COMMENTS_ADMIN_TOKEN` for removing a
+message:
+
+```bash
+curl -X DELETE -H "Authorization: Bearer $COMMENTS_ADMIN_TOKEN" \
+  "https://junhoo.me/api/comments?thread=explore&id=<id>"
+```
+
+Without those variables, `npm run dev` keeps comments in memory, and a
+production build hides the comment boxes and the sign button.
+
 ## DSV Assets
 
 The `Deep Support Vectors` page is built from the official NeurIPS 2024 source

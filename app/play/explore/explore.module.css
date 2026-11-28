@@ -863,3 +863,33 @@
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------- signs (app/play/shared/CommentBox) */
+
+.signs {
+  --cm-ink: #f4f1e8;
+  --cm-muted: #a9adbd;
+  --cm-bg: rgb(255 255 255 / 7%);
+  --cm-line: rgb(255 255 255 / 18%);
+  --cm-accent: var(--accent);
+  --cm-on-accent: #241a05;
+  --cm-radius: 12px;
+}
+
+.signList {
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+  font-size: 1.05rem;
+}
+
+.signDot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid #3b2414;
+  border-radius: 1px;
+  background: #e8c98d;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}

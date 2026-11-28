@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 
+import { CommentForm, CommentItem } from "../shared/CommentBox";
+import { useComments, type Anchor, type Comment } from "../shared/comments";
 import type { PlayContent } from "../types";
 import type { ExploreHandle } from "./engine";
 import type { Landmark } from "./terrain";
@@ -44,6 +46,13 @@ export default function ExploreClient({ content }: { content: PlayContent }) {
   const [locked, setLocked] = useState(false);
   const [underwater, setUnderwater] = useState(false);
   const [engine, setEngine] = useState<ExploreHandle | null>(null);
+  const [nearSign, setNearSign] = useState<string | null>(null);
+  const [signSpot, setSignSpot] = useState<Anchor | null>(null);
+
+  // signs: messages other players left on the island, one shared thread
+  const signThread = useComments(status === "ready" ? "explore" : null);
+  const signs = useMemo(() => signThread.comments.filter((comment) => comment.anchor), [signThread.comments]);
+  const signsOn = signThread.status === "ready";
 
   const labels = useMemo(() => {
     const map: Record<string, string> = {};
@@ -94,6 +103,7 @@ export default function ExploreClient({ content }: { content: PlayContent }) {
             onToast: toast,
             onUnderwater: setUnderwater,
             onLock: setLocked,
+            onNearSign: setNearSign,
           },
           { touch: isTouch, debug: new URLSearchParams(window.location.search).has("debug") },
         );
@@ -120,6 +130,18 @@ export default function ExploreClient({ content }: { content: PlayContent }) {
   useEffect(() => {
     handleRef.current?.setMuted(muted);
   }, [muted]);
+
+  useEffect(() => {
+    engine?.setSigns(signs.map((sign) => ({ id: sign.id, nick: sign.nick, text: sign.text, ...sign.anchor! })));
+  }, [engine, signs]);
+
+  const writeSign = useCallback(() => {
+    const spot = handleRef.current?.signSpot();
+    if (!spot) return;
+    setSignSpot(spot);
+    setMapOpen(false);
+    setPanel("write");
+  }, []);
 
   useEffect(() => {
     if (mapOpen && mapRef.current) handleRef.current?.drawMap(mapRef.current);
@@ -155,15 +177,21 @@ export default function ExploreClient({ content }: { content: PlayContent }) {
         setMapOpen((open) => !open);
       } else if ((event.code === "KeyE" || event.code === "Enter") && !mapOpen) {
         if (panel) resume();
+        else if (nearSign) setPanel(`sign:${nearSign}`);
         else if (near) setPanel(near);
+      } else if (event.code === "KeyN" && !panel && !mapOpen && signsOn) {
+        event.preventDefault();
+        writeSign();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [intro, mapOpen, menuOpen, near, overlay, panel, resume, status]);
+  }, [intro, mapOpen, menuOpen, near, nearSign, overlay, panel, resume, signsOn, status, writeSign]);
 
   const total = landmarks.length;
   const nearName = near ? (labels[near] ?? near) : null;
+  // a sign is only reported a step or two away, so it goes before the landmark around it
+  const nearSignNote = nearSign ? signs.find((sign) => sign.id === nearSign) : undefined;
   const handle = engine;
 
   return (
@@ -188,6 +216,13 @@ export default function ExploreClient({ content }: { content: PlayContent }) {
         </div>
         <canvas ref={compassRef} className={styles.compass} aria-hidden="true" />
         <div className={styles.actions}>
+          {signsOn ? (
+            <button type="button" className={styles.iconButton} onClick={writeSign} aria-label="Leave a sign here" title="Leave a sign here (N)">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 5h16v9H4z M12 14v6 M8 9h8" />
+              </svg>
+            </button>
+          ) : null}
           <button type="button" className={styles.iconButton} onClick={() => setMapOpen(true)} aria-label="Open map">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" />
@@ -209,9 +244,16 @@ export default function ExploreClient({ content }: { content: PlayContent }) {
         ))}
       </div>
 
-      {status === "ready" && !overlay && nearName ? (
+      {status === "ready" && !overlay && nearName && !nearSignNote ? (
         <button type="button" className={styles.prompt} data-touch={touch} onClick={() => setPanel(near)}>
           <span className={styles.promptName}>{nearName}</span>
+          <span className={styles.promptAction}>{touch ? "Tap to read" : "Press E to read"}</span>
+        </button>
+      ) : null}
+
+      {status === "ready" && !overlay && nearSignNote ? (
+        <button type="button" className={styles.prompt} data-touch={touch} onClick={() => setPanel(`sign:${nearSignNote.id}`)}>
+          <span className={styles.promptName}>Sign by {nearSignNote.nick}</span>
           <span className={styles.promptAction}>{touch ? "Tap to read" : "Press E to read"}</span>
         </button>
       ) : null}
@@ -249,7 +291,31 @@ export default function ExploreClient({ content }: { content: PlayContent }) {
             <button type="button" className={styles.close} onClick={resume} aria-label="Close">
               ×
             </button>
-            <LandmarkPanel id={panel} content={content} />
+            {panel === "write" ? (
+              <>
+                <p className={styles.eyebrow}>A sign of your own</p>
+                <h2 className={styles.panelTitle}>Leave a sign here</h2>
+                <div className={`${styles.panelBody} ${styles.signs}`}>
+                  <p>It goes up a step in front of you, and everyone who walks by can read it.</p>
+                  <CommentForm
+                    send={signThread.send}
+                    anchor={signSpot ?? undefined}
+                    maxText={140}
+                    button="Put it up"
+                    placeholder="A tip, a hello, a riddle…"
+                    autoFocus={!touch}
+                    onSent={() => {
+                      toast("Your sign is up");
+                      resume();
+                    }}
+                  />
+                </div>
+              </>
+            ) : panel.startsWith("sign:") ? (
+              <SignPanel sign={signs.find((sign) => `sign:${sign.id}` === panel)} onWrite={writeSign} />
+            ) : (
+              <LandmarkPanel id={panel} content={content} />
+            )}
             <button type="button" className={styles.primary} onClick={resume}>
               Keep exploring
             </button>
@@ -269,6 +335,9 @@ export default function ExploreClient({ content }: { content: PlayContent }) {
             </div>
             <div className={styles.mapFrame}>
               <canvas ref={mapRef} width={672} height={672} />
+              {signs.map((sign) => (
+                <i key={sign.id} className={styles.signDot} style={{ left: `${(sign.anchor!.x / 224) * 100}%`, top: `${(sign.anchor!.z / 224) * 100}%` }} title={`Sign by ${sign.nick}`} />
+              ))}
               {landmarks.map((mark) => {
                 const found = discovered.includes(mark.id);
                 return (
@@ -372,6 +441,7 @@ export default function ExploreClient({ content }: { content: PlayContent }) {
                   <b>Mine</b> hold to dig · <b>Place</b> puts down the selected block
                 </li>
                 <li>Small ledges are climbed automatically</li>
+                <li>The signpost button leaves a message for the next explorer</li>
               </ul>
             ) : (
               <ul className={styles.keys}>
@@ -386,6 +456,9 @@ export default function ExploreClient({ content }: { content: PlayContent }) {
                 </li>
                 <li>
                   <kbd>E</kbd> read a landmark · <kbd>M</kbd> map · <kbd>Esc</kbd> free the mouse
+                </li>
+                <li>
+                  <kbd>N</kbd> leave a sign for the next explorer
                 </li>
               </ul>
             )}
@@ -404,6 +477,25 @@ export default function ExploreClient({ content }: { content: PlayContent }) {
 }
 
 // ------------------------------------------------------------ panels
+
+function SignPanel({ sign, onWrite }: { sign: Comment | undefined; onWrite(): void }) {
+  return (
+    <>
+      <p className={styles.eyebrow}>A sign by the path</p>
+      <h2 className={styles.panelTitle}>{sign ? `${sign.nick} was here` : "The sign has gone"}</h2>
+      <div className={`${styles.panelBody} ${styles.signs}`}>
+        {sign ? (
+          <ul className={styles.signList}>
+            <CommentItem comment={sign} />
+          </ul>
+        ) : null}
+        <button type="button" className={styles.secondary} onClick={onWrite}>
+          Leave your own sign
+        </button>
+      </div>
+    </>
+  );
+}
 
 function LandmarkPanel({ id, content }: { id: string; content: PlayContent }) {
   const [kind, key] = id.split(":");

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DECISIONS } from "../../lore";
-import { SHARE_PAPERS, decodeShare, headline, plainTitle } from "../../share";
+import CommentBox from "../../../shared/CommentBox";
+import { SHARE_PAPERS, decodeShare, encodeShare, headline, plainTitle } from "../../share";
 import styles from "./page.module.css";
 
 type Props = { params: Promise<{ code: string }> };
@@ -37,6 +38,14 @@ export default async function SharedRun({ params }: Props) {
           Submit your own paper →
         </Link>
       </article>
+      <CommentBox
+        className={styles.comments}
+        thread={`survivors:${encodeShare(data)}`}
+        title="Reviews from the floor"
+        placeholder="Congratulate, console, or rebut…"
+        button="Submit review"
+        empty="No reviews yet. Be Reviewer 1."
+      />
     </main>
   );
 }
