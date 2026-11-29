@@ -176,13 +176,14 @@ figure img { display: block; width: 100%; height: auto; box-shadow: 0 0 0 0.6mm 
 .suspect .charge s { text-decoration-thickness: 1mm; text-decoration-color: var(--stamp); }
 
 /* verdict */
-.contra { font: 700 108pt/0.98 var(--hand); color: var(--gold); margin: 2mm 0 4mm; white-space: nowrap; }
+.contra { font: 700 126pt/0.98 var(--hand); color: var(--gold); margin: 2mm 0 4mm; white-space: nowrap; }
 .slate .tag { color: var(--chalk-dim); }
 .slate .a { color: var(--chalk); }
 .slate .a strong { color: var(--gold); }
 .slate .math { background: #262b3f; color: var(--chalk); border-left-color: #d3865f; }
 .stamp {
   display: inline-block;
+  text-align: center;
   padding: 3mm 6mm;
   color: var(--stamp);
   background: rgb(14 18 38 / 80%);
@@ -204,3 +205,5 @@ figure img { display: block; width: 100%; height: auto; box-shadow: 0 0 0 0.6mm 
 .qr img { display: block; width: 92mm; height: 92mm; }
 .play { font: 400 52pt/1 var(--label); color: var(--rust); }
 .url { font: 700 32pt/1.25 var(--body); color: var(--ink); }
+
+.a .katex { font-size: 1.05em; }

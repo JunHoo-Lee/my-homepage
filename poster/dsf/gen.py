@@ -28,7 +28,7 @@ P_MM = 0.7  # map art pixel, mm
 BG_W, BG_H = 2000, 1286  # poster in map art pixels
 UP = 3  # map art pixel -> image pixels
 UI_UP = 6  # UI art pixel -> image pixels
-MX, MY = 664, 186  # where the 672 x 800 map sits on the poster, art px
+MX, MY = 664, 162  # where the 672 x 800 map sits on the poster, art px
 TILE = 16
 
 # ------------------------------------------------------------------ grades (engine/grade.ts)
@@ -304,8 +304,8 @@ BAYER8 = [
 ]
 
 # night -> dawn, left to right, in art px of the poster
-BLEND_X0, BLEND_X1 = 680, 1320
-CELL = 2  # the dither works in UI pixels (2 x 2 art pixels)
+# a narrow band (5 map tiles) over the left moat, so the door's islet stays clean dawn
+BLEND_X0, BLEND_X1 = 856, 936
 
 
 def lamp_points():
@@ -350,10 +350,9 @@ def make_bg():
     mask = Image.new("L", (BG_W, BG_H), 0)
     mp = mask.load()
     for y in range(BG_H):
-        cy = y // CELL
         for x in range(BG_W):
             t = (x - BLEND_X0) / (BLEND_X1 - BLEND_X0)
-            thr = (BAYER8[cy % 8][(x // CELL) % 8] + 0.5) / 64
+            thr = (BAYER4[y % 4][x % 4] + 0.5) / 16
             if t >= 1 or (t > 0 and thr < t):
                 mp[x, y] = 255
     out = Image.composite(dawn, night, mask).convert("RGB")
