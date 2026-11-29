@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DSF poster · NeurIPS 2026</title>
+<!-- Built by build.mjs: it renders every [data-tex] with KaTeX and adds the window frames. -->
+<link rel="stylesheet" href="../../node_modules/katex/dist/katex.min.css">
+<link rel="stylesheet" href="poster.css">
+</head>
+<body>
+
+<!-- ============================================================ the question (top band) -->
+<div class="abs headline outlined">What I cannot create, I do not understand.</div>
+<div class="abs credit outlined">Richard P. Feynman, on his blackboard, 1988</div>
+<div class="abs question outlined">A classifier cannot create. Does it understand nothing?</div>
+
+<div class="win paper" id="case" data-kind="paper" style="right:15mm; top:80mm; width:calc(var(--u) * 389)">
+  <div class="tag">NeurIPS 2026 · <b>the case file</b></div>
+  <div class="title" style="margin-top:2mm">Discriminative Score Function: Turning Pretrained Models into Functional Generative Priors</div>
+  <div class="authors">Junhoo Lee, Hyeonjin Kim, Sangbum Han, Nojun Kwak · <span class="affil">Seoul National University (Junhoo Lee is now at KAIST)</span></div>
+</div>
+
+<!-- ============================================================ the island: markers and labels -->
+<div class="abs maplabel outlined" style="left:705.6mm; top:279mm">THE SEALED DOOR</div>
+<div class="abs marker" style="left:728.0mm; top:563mm">1</div>
+<div class="abs marker" style="left:660.8mm; top:451mm">2</div>
+<div class="abs marker" style="left:526.4mm; top:406mm">3</div>
+<div class="abs marker" style="left:492.8mm; top:261mm">4</div>
+<div class="abs marker" style="left:649.6mm; top:205mm">5</div>
+<div class="abs marker" style="left:851.2mm; top:216mm">6</div>
+<div class="abs marker" style="left:907.2mm; top:350mm">7</div>
+<div class="abs marker" style="left:907.2mm; top:429mm">8</div>
+
+<!-- ============================================================ left column: night, the theory -->
+<div class="abs col" id="left" style="left:15mm; top:184mm; width:calc(var(--u) * 307); height:701mm">
+
+  <div class="win paper" data-kind="paper" style="position:relative">
+    <div class="tag">Clue 1 · <b>The Slab on the Shore</b></div>
+    <div class="q">Can a frozen classifier draw?</div>
+    <p class="a"><strong>It can draw.</strong> From a board of noise: no label, no prompt, no target image and no second network. Public ResNet, DETR, DINOv2 and CLIP checkpoints, none retrained.</p>
+    <figure style="width:300mm; margin-left:auto; margin-right:auto"><img src="gen/fig-uncond.png" alt="">
+      <figcaption class="cap">Unconditional samples. Top: DINOv2 (self-supervised). Middle: DETR (detection). Bottom: ResNet (classification).</figcaption></figure>
+  </div>
+
+  <div class="win paper" data-kind="paper" style="position:relative">
+    <div class="tag">Clue 2 · <b>The Needle Field</b></div>
+    <div class="q">What does it take to create an image?</div>
+    <p class="a"><strong>Finding the sliver.</strong> Almost every arrangement of 224 × 224 × 3 = 150,528 numbers is noise; real images lie on a thin manifold. Creating is a problem of direction.</p>
+    <div class="math">
+      <span class="line" data-tex="\text{generate} \;\equiv\; \text{draw } x \sim p(x)"></span>
+      <span class="line" data-tex="x_{t+1} = x_t + \eta_t\, \nabla_x \log p(x_t)"></span>
+    </div>
+  </div>
+
+  <div class="win paper" data-kind="paper" style="position:relative">
+    <div class="tag">Clue 3 · <b>The Hall of Two Looks</b></div>
+    <div class="q">What does a classifier already know?</div>
+    <p class="a"><strong>Where pictures live.</strong> On a real picture it agrees with itself; off the manifold it changes its mind, however confident. A model that generalizes already knows where the sliver is.</p>
+    <div class="math">
+      <span class="line" data-tex="d(\,\cdot\,, \mathcal{D}_s) \;\simeq\; d(\,\cdot\,, \mathcal{D}_t) \qquad \forall\, \mathcal{D}_t \subseteq \mathcal{M}"></span>
+    </div>
+  </div>
+
+  <div class="win paper" data-kind="paper" style="position:relative">
+    <div class="row" style="align-items:center">
+      <div style="flex:1">
+        <div class="tag">Clue 4 · <b>The Selection Garden</b></div>
+        <div class="q">Is telling real from unreal enough?</div>
+        <p class="a"><strong>Choosing is a direction.</strong> Keep the most real of six neighbours, again and again, and a picture comes out of the static. A score function makes this exact.</p>
+      </div>
+      <div class="face" title="Mote"></div>
+    </div>
+    <div class="math">
+      <span class="line" data-tex="x_{t+1} = \operatorname*{arg\,max}_{x' \in \mathcal{N}(x_t)} \; p(x') \quad\xrightarrow{\;\eta \to 0\;}\quad x_{t+1} = x_t + \eta_t\, \nabla_x \log p(x_t)"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ right column: dawn, the answer -->
+<div class="abs col" id="right" style="right:15mm; top:184mm; width:calc(var(--u) * 307); height:701mm">
+
+  <div class="win paper" data-kind="paper" style="position:relative">
+    <div class="tag">Clue 5 · <b>The Dark Room</b></div>
+    <div class="q">How do you measure the way home?</div>
+    <p class="a"><strong>In function space, against the model itself.</strong> Training maps nearby data to nearby models; two inputs are close when they would move the weights the same way.</p>
+    <div class="math">
+      <span class="line" data-tex="\mathcal{F}_{\mathcal{A},f}:\ \mathcal{D} \mapsto f^{\star} \qquad \Theta(x,x') = \nabla_\theta f(x)^{\top}\, \nabla_\theta f(x')"></span>
+      <span class="line" data-tex="K(x,x') = \nabla_f \ell^{\top}\, \Theta(x,x')\, \nabla_f \ell = \nabla_\theta \ell(f(x))^{\top}\, \nabla_\theta \ell(f(x'))"></span>
+    </div>
+    <p class="cap">F: training as a map from data to a model. Θ: Neural Tangent Kernel. K: Loss Tangent Kernel.</p>
+  </div>
+
+  <div class="win paper" data-kind="paper" style="position:relative">
+    <div class="tag">Clue 6 · <b>The Footprint Stones</b></div>
+    <div class="q">Where did the training data go?</div>
+    <p class="a"><strong>Into the weights.</strong> At a weight-decay stationary point the mean training gradient is proportional to −θ. Move the image until its loss gradient lines up with −θ. No label needed: that field is the DSF.</p>
+    <div class="math key">
+      <span class="line" data-tex="\nabla_\theta L_{\mathcal{D}}(\theta) + \rho\,\theta \simeq 0 \;\;\Longrightarrow\;\; \bar g_{\mathcal{D}}(\theta) \propto -\theta"></span>
+      <span class="line" data-tex="x_{t+1} = x_t - \eta_t\, \nabla_x\, d\big(\nabla_\theta \ell(f(x_t;\theta)),\, -\theta\big) \qquad \textsf{\small the DSF update}"></span>
+    </div>
+  </div>
+
+  <div class="win paper" data-kind="paper" style="position:relative">
+    <div class="tag">Clue 7 · <b>The Clock Tower</b></div>
+    <div class="row">
+      <div style="flex:1">
+        <div class="q">What time do its clocks show?</div>
+        <p class="a"><strong>10:10</strong>, the time on watch advertisements. Asked for a “plate”, it adds wine glasses and dishes. A copy would show any time: the drawings are its own, biases included.</p>
+      </div>
+      <figure style="flex:none; width:205mm; margin-top:1mm"><img src="gen/fig-XAI_DFG.png" alt="">
+        <figcaption class="cap">ResNet/ImageNet. Left: DSF. Middle: real ImageNet images. Right: feature visualization (MACO).</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="win paper" data-kind="paper" style="position:relative">
+    <div class="tag">Clue 8 · <b>The Conservator’s Bench</b></div>
+    <div class="q">Can it be steered, and used?</div>
+    <p class="a"><strong>The same field, plus a nudge.</strong> Guidance, editing and inpainting change only the extra term. And 100 DSF samples calibrate a quantized DINOv2 with no real images: comparable to real ImageNet at 8, 6 and 4 bits, ahead of data-free baselines.</p>
+    <div class="row" style="margin-top:2mm">
+      <figure style="flex:none; width:180mm"><img src="gen/fig-cond.png" alt="">
+        <figcaption class="cap">Field + guidance, by row: ResNet + ResNet, DINOv2 + ResNet, ResNet + CLIP.</figcaption></figure>
+      <div class="math" style="flex:1">
+        <span class="line" data-tex="x_{t+1} = x_t \underbrace{-\, \nabla_x\, d\big(\nabla_\theta \ell(f(x_t;\theta)),\, -\theta\big)}_{\text{DSF: the prior}}"></span>
+        <span class="line" data-tex="\phantom{x_{t+1} = x_t} + \underbrace{\nabla_x \log p_\phi(y \mid x_t)}_{\text{the nudge}}"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ beside the shore: still unsolved, and the game -->
+<div class="win paper" id="unsolved" data-kind="paper" style="left:452mm; top:528mm; width:calc(var(--u) * 150)">
+  <div class="tag">Still unsolved</div>
+  <p class="a" style="margin-top:3mm">DSF is a training-free interface, not a replacement for diffusion generators. The −θ anchor is a proxy that can depend on architecture and training recipe, and each step needs parameter gradients, which costs more.</p>
+</div>
+
+<div class="win paper" id="qrbox" data-kind="paper" style="left:750mm; top:528mm; width:calc(var(--u) * 142)">
+  <div class="row" style="gap:6mm; align-items:center">
+    <div class="qr"><img src="../../public/dsf/assets/play-qr.svg" alt="QR code: junhoo.me/play/dsf"></div>
+    <div>
+      <div class="play">Play the mystery</div>
+      <div class="a" style="margin-top:2mm">about 9 minutes, on your phone</div>
+    </div>
+  </div>
+  <div class="url" style="margin-top:3mm">junhoo.me/play/dsf</div>
+  <div class="a" style="font-size:28pt">Project page: <b>junhoo.me/dsf</b></div>
+</div>
+
+<!-- ============================================================ under the door: the suspects and the verdict -->
+<div class="win slate" id="verdict" data-kind="slate" style="left:452mm; top:690mm; width:calc(var(--u) * 207)">
+  <div class="tag">The Sealed Door · answered</div>
+  <div class="contra">What I understand,<br>I can create.</div>
+  <p class="a">The contrapositive is the same claim. Feynman’s line was never a verdict against the classifier. It was a prediction about it.</p>
+  <div style="text-align:right; margin:3mm 0 4mm"><span class="stamp">Accept, with minor revisions</span></div>
+</div>
+
+<div class="win paper" id="suspects" data-kind="paper" style="left:752mm; top:690mm; width:calc(var(--u) * 140)">
+  <div class="tag">The four suspects · <b>ruled out</b></div>
+  <div class="suspects">
+    <div class="suspect"><img src="gen/sprite-prompterStone.png" alt=""><div><div class="name">The Prompter</div><div class="charge"><em>A class label?</em> None on the shore.</div></div></div>
+    <div class="suspect"><img src="gen/sprite-bookkeeperStone.png" alt=""><div><div class="name">The Bookkeeper</div><div class="charge"><em>BatchNorm statistics?</em> DINOv2 keeps none.</div></div></div>
+    <div class="suspect"><img src="gen/sprite-copyistStone.png" alt=""><div><div class="name">The Copyist</div><div class="charge"><em>A real image?</em> It starts from noise.</div></div></div>
+    <div class="suspect"><img src="gen/sprite-artistStone.png" alt=""><div><div class="name">The Uptown Artist</div><div class="charge"><em>A diffusion model?</em> None trained or borrowed.</div></div></div>
+  </div>
+</div>
+
+<script>
+  // one UI pixel = 1.4 mm; windows are snapped to whole UI pixels so the frame art fits exactly
+  window.__snapWindows = function () {
+    const U = 1.4, PX = 25.4 / 96;
+    const out = [];
+    for (const win of document.querySelectorAll(".win")) {
+      win.style.height = "auto";
+      const r = win.getBoundingClientRect();
+      const w = Math.round((r.width * PX) / U), h = Math.ceil((r.height * PX) / U - 1e-6);
+      win.style.width = `${w * U}mm`;
+      win.style.height = `${h * U}mm`;
+      const kind = win.dataset.kind;
+      win.style.backgroundImage = `url("gen/frame-${kind}-${w}x${h}.png")`;
+      out.push({ kind, w, h });
+    }
+    return out;
+  };
+  // spread the windows of a column evenly over its height
+  window.__spread = function () {
+    const report = [];
+    for (const col of document.querySelectorAll(".col")) {
+      const wins = [...col.querySelectorAll(":scope > .win")];
+      const H = col.getBoundingClientRect().height;
+      const used = wins.reduce((s, w) => s + w.getBoundingClientRect().height, 0);
+      const gap = (H - used) / Math.max(1, wins.length - 1);
+      let y = 0;
+      for (const w of wins) { w.style.position = "absolute"; w.style.top = `${y}px`; y += w.getBoundingClientRect().height + gap; }
+      report.push({ col: col.id, gapMm: gap * 25.4 / 96 });
+    }
+    return report;
+  };
+</script>
+</body>
+</html>
