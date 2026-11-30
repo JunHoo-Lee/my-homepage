@@ -62,7 +62,7 @@ body {
 }
 
 .top { left: 15mm; top: 10mm; width: 1370mm; }
-.title { font: 700 104pt/1.02 var(--body); color: var(--chalk); letter-spacing: -0.3mm; }
+.title { font: 700 96pt/1.02 var(--body); color: var(--chalk); letter-spacing: -0.3mm; }
 .byline { margin-top: 3mm; font: 400 44pt/1.15 var(--body); color: var(--chalk); }
 .byline b { font-weight: 700; }
 .venue { font: 400 56pt/1 var(--label); color: var(--gold); letter-spacing: 0.5mm; margin-right: 6mm; }
@@ -239,5 +239,10 @@ figure img { display: block; width: 100%; height: auto; box-shadow: 0 0 0 0.6mm 
 #film { padding-top: calc(4 * var(--u) + 1mm); padding-bottom: calc(4 * var(--u) + 2mm); }
 .film { margin-top: 0; }
 
-/* the poster QR: variant 4a, pre-scaled 11 px per module: 33 modules + 4-module quiet zones = 41 x 2.75 mm */
-.qr4a { display: block; width: 112.75mm; height: 112.75mm; margin: 0 auto; box-shadow: 0 0 0 0.8mm var(--ink); }
+/* the poster QR: variant 4a, 15 px per module; 33 modules + 4-module quiet zones = 41 x 3.636 mm (symbol 12.0 cm) */
+.qr4a { display: block; width: 149.09mm; height: 149.09mm; margin: 0 auto; box-shadow: 0 0 0 0.8mm var(--ink); }
+
+/* the logo plaque: the supplied artwork, smooth scaling */
+.logos { display: flex; align-items: center; gap: 12mm; }
+.logos .snu { height: 76mm; width: auto; }
+.logos .mipal { width: 95mm; height: auto; }

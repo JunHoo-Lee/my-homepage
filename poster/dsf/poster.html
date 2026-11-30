@@ -17,9 +17,10 @@
   <div class="question outlined">A discriminative model understands images. Then it must be able to create them. <span class="canit">Can it?</span></div>
 </div>
 
-<!-- the hand-drawn SNU and MIPAL marks, one logo pixel = 0.7 mm (the map's pixel) -->
-<img class="abs logo" src="gen/logo-snu-l.png" alt="Seoul National University" style="left:1082mm; top:14mm; width:51.1mm; height:51.1mm">
-<img class="abs logo" src="gen/logo-mipal-l.png" alt="MIPAL" style="left:1140mm; top:22.5mm; width:62.3mm; height:34.3mm">
+<!-- the SNU and MIPAL marks, as supplied, on a paper plaque -->
+<div class="win paper" id="logos" data-kind="paper" style="right:194mm; top:10mm; width:calc(var(--u) * 148)">
+  <div class="logos"><img src="gen/logo-snu.png" alt="Seoul National University" class="snu"><img src="logos/ref/mipal.png" alt="MIPAL" class="mipal"></div>
+</div>
 
 <!-- ============================================================ the island: markers, label, one trajectory in the moat -->
 <div class="abs maplabel outlined" style="left:700mm; top:303.5mm">THE SEALED DOOR</div>
@@ -88,7 +89,7 @@
 </div>
 
 <!-- ============================================================ right column: dawn, the answer -->
-<div class="abs col" id="right" style="right:15mm; top:198mm; width:calc(var(--u) * 307); height:687mm">
+<div class="abs col" id="right" style="right:15mm; top:242mm; width:calc(var(--u) * 307); height:643mm">
 
   <div class="win paper" data-kind="paper" style="position:relative">
     <div class="tag">Clue 5 · <b>The Dark Room</b></div>
@@ -108,7 +109,6 @@
       <span class="line" data-tex="\nabla_\theta L_{\mathcal{D}}(\theta) + \rho\,\theta \simeq 0 \;\;\Longrightarrow\;\; \bar g_{\mathcal{D}}(\theta) \propto -\theta"></span>
       <span class="line" data-tex="x_{t+1} = x_t - \eta_t\, \nabla_x\, d\big(\nabla_\theta \ell(f(x_t;\theta)),\, -\theta\big) \qquad \textsf{\small the DSF update}"></span>
     </div>
-    <p class="cap">One run of this update is the filmstrip under the island.</p>
   </div>
 
   <div class="win paper" data-kind="paper" style="position:relative">
@@ -119,7 +119,7 @@
         <p class="a"><strong>10:10</strong>, the time on watch advertisements. Asked for a “plate”, it adds wine glasses and dishes. A copy would show any time: the drawings are its own, biases included.</p>
         <p class="cap">Left to right: DSF (ResNet), real ImageNet, MACO.</p>
       </div>
-      <figure style="flex:none; width:180mm; margin-top:1mm"><img src="gen/fig-XAI_DFG.png" alt=""></figure>
+      <figure style="flex:none; width:165mm; margin-top:1mm"><img src="gen/fig-XAI_DFG.png" alt=""></figure>
     </div>
   </div>
 
@@ -128,7 +128,7 @@
     <div class="q">Can it be steered, and used?</div>
     <p class="a"><strong>The same field, plus a nudge.</strong> Guidance, editing and inpainting change one term; 100 DSF samples calibrate a quantized DINOv2 without real images.</p>
     <div class="row" style="margin-top:2mm">
-      <figure style="flex:none; width:150mm"><img src="gen/fig-cond.png" alt=""></figure>
+      <figure style="flex:none; width:138mm"><img src="gen/fig-cond.png" alt=""></figure>
       <div class="math" style="flex:1">
         <span class="line" data-tex="x_{t+1} = x_t \underbrace{-\, \nabla_x\, d\big(\nabla_\theta \ell(f(x_t;\theta)),\, -\theta\big)}_{\text{DSF: the prior}}"></span>
         <span class="line" data-tex="\phantom{x_{t+1} = x_t} + \underbrace{\nabla_x \log p_\phi(y \mid x_t)}_{\text{the nudge}}"></span>
@@ -139,16 +139,16 @@
 
   <div class="win paper" id="open" data-kind="paper" style="position:relative">
     <div class="tag">Open questions</div>
-    <p class="a" style="margin-top:1mm">Not a replacement for diffusion generators. Does the <span data-tex="-\theta"></span> anchor hold across architectures and recipes? Can steps avoid parameter gradients? Broader domains, stronger samplers?</p>
+    <p class="a" style="margin-top:1mm">Not a replacement for diffusion generators. Does the <span data-tex="-\theta"></span> anchor hold across architectures and recipes? Cheaper steps? Broader domains?</p>
   </div>
 </div>
 
-<div class="win paper" id="qrbox" data-kind="paper" style="right:15mm; top:10mm; width:calc(var(--u) * 122)">
+<div class="win paper" id="qrbox" data-kind="paper" style="right:15mm; top:10mm; width:calc(var(--u) * 123)">
   <img class="qr4a" src="gen/qr-poster.png" alt="QR code: junhoo.me/play/dsf">
-  <div class="play" style="margin-top:1.5mm; font-size:46pt">Play the mystery</div>
-  <div class="a" style="font-size:28pt">about 9 minutes, on your phone</div>
-  <div class="url" style="margin-top:1mm; font-size:29pt">junhoo.me/play/dsf</div>
-  <div class="a" style="font-size:26pt">Project page: <b>junhoo.me/dsf</b></div>
+  <div class="play" style="margin-top:2mm; font-size:46pt">Play the mystery</div>
+  <div class="a" style="font-size:27pt">about 9 minutes, on your phone</div>
+  <div class="url" style="margin-top:1mm; font-size:32pt">junhoo.me/play/dsf</div>
+  <div class="a" style="font-size:30pt"><b>junhoo.me/dsf</b> (project page)</div>
 </div>
 
 <!-- ============================================================ under the island: one run, then the answer -->

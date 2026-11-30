@@ -375,22 +375,13 @@ def make_bg():
 
 
 def make_sprites():
-    faces = Image.open(os.path.join(PUB, "ui", "faces.png")).convert("RGBA")
-    names = ["you", "mote", "prompter", "bookkeeper", "copyist", "artist"]
-    for i, n in enumerate(names):
-        f = faces.crop((i * 38, 0, i * 38 + 38, 38))
-        f.resize((38 * UI_UP, 38 * UI_UP), Image.NEAREST).save(os.path.join(GEN, f"face-{n}.png"))
+    """The four suspects as stone sprites (UI pixels)."""
     atlas = Image.open(os.path.join(PUB, "world", "atlas.png")).convert("RGBA")
     A = data()["ATLAS"]
     for n in ["prompter", "bookkeeper", "copyist", "artist"]:
-        for suffix in ("", "Stone"):
-            ax, ay, _, _ = A[n + suffix]
-            s = atlas.crop((ax, ay, ax + 16, ay + 16))
-            s.resize((16 * UI_UP, 16 * UI_UP), Image.NEAREST).save(os.path.join(GEN, f"sprite-{n}{suffix}.png"))
-    for n in ("doorClosed", "lamp"):
-        ax, ay, w, h = A[n]
-        s = atlas.crop((ax, ay, ax + w, ay + h))
-        s.resize((w * UI_UP, h * UI_UP), Image.NEAREST).save(os.path.join(GEN, f"sprite-{n}.png"))
+        ax, ay, _, _ = A[n + "Stone"]
+        s = atlas.crop((ax, ay, ax + 16, ay + 16))
+        s.resize((16 * UI_UP, 16 * UI_UP), Image.NEAREST).save(os.path.join(GEN, f"sprite-{n}Stone.png"))
     print("sprites ok")
 
 
@@ -558,10 +549,7 @@ if __name__ == "__main__":
         make_bg()
     elif cmd == "sprites":
         make_sprites()
-        # the hand-drawn SNU and MIPAL marks (logos/, not modified): map pixel size 0.7 mm, x3 like the map
-        for name in ("snu-l", "mipal-l"):
-            im = Image.open(os.path.join(HERE, "logos", f"{name}.png")).convert("RGBA")
-            im.resize((im.width * UP, im.height * UP), Image.NEAREST).save(os.path.join(GEN, f"logo-{name}.png"))
-        make_schematic()
+        # the SNU emblem as supplied (webp), converted losslessly to PNG for the PDF; not resized or recoloured
+        Image.open(os.path.join(HERE, "logos", "ref", "snu.webp")).save(os.path.join(GEN, "logo-snu.png"))
     elif cmd == "frames":
         make_frames(sys.argv[2])

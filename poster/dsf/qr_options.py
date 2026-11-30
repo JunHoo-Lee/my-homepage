@@ -173,18 +173,20 @@ def sheet(gen):
 
 
 def poster(gen):
-    """Variant 4a for the poster: 11 px per module (2.75 mm at 0.25 mm per px), 4-module quiet zone, pixel-exact."""
+    """Variant 4a for the poster: 15 px per module, 4-module quiet zone, an 8-module badge (8/33 = 24 %)
+    centred exactly; printed at 3.636 mm per module, the symbol is 12.0 cm."""
     global M
-    M = 11
+    M = 15
     base, n = qr_image(gen)
-    side = BADGE * M
-    c0 = (QUIET + (n - BADGE) // 2) * M
-    room = (BADGE - 2) * M
+    badge = 8
+    side = badge * M
+    c0 = QUIET * M + (n * M - side) // 2
+    room = (badge - 2) * M
     icon = Image.open(os.path.join(gen, "icon-256.png")).convert("RGBA").resize((room, room), Image.LANCZOS)
     ImageDraw.Draw(base).rectangle((c0, c0, c0 + side - 1, c0 + side - 1), fill=(255, 255, 255, 255))
-    base.alpha_composite(icon, (c0 + (side - room) // 2, c0 + (side - room) // 2))
+    base.alpha_composite(icon, (c0 + M, c0 + M))
     base.convert("RGB").save(os.path.join(HERE, "gen", "qr-poster.png"))
-    print("poster QR", base.size, "modules", n)
+    print("poster QR", base.size, "modules", n, f"badge {badge / n:.1%}")
 
 
 if __name__ == "__main__":

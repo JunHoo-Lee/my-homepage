@@ -49,6 +49,7 @@ for (const f of fs.readdirSync(GEN)) if (/^(frame|crop)-.*\.png$/.test(f)) fs.rm
 const py = (...args) => execFileSync("python3", ["-I", path.join(HERE, "gen.py"), ...args], { stdio: "inherit" });
 py("bg");
 py("sprites");
+execFileSync("python3", ["-I", path.join(HERE, "qr_options.py"), "poster", path.join(GEN, "qr")], { stdio: "inherit" });
 
 // ---------------------------------------------------------------- 2b. result figures from the paper's PDFs, at their native image density
 const SRC = process.env.DSF_SRC || "/tmp/claude-0/-home-user-my-homepage/1c5632bf-5a56-54d7-b2e6-be41c2a451f6/scratchpad/dsf-src/image";
@@ -69,13 +70,8 @@ if (!fs.existsSync(path.join(GEN, "traj-5.png")) && fs.existsSync(path.join(SRC,
 }
 
 // ---------------------------------------------------------------- 3. layout
-// the quote's font: A (the poster) and three alternatives for font-options.png
-const QUOTE_FONTS = {
-  A: ["Instrument Serif", 400],
-  B: ["EB Garamond", 400],
-  C: ["Cormorant Garamond", 600],
-  D: ["Playfair Display", 400],
-};
+// the quote's font (font-options.png, made earlier, compared it with three alternatives)
+const QUOTE_FONTS = { A: ["Instrument Serif", 400] };
 async function setQuoteFont(page, [family, weight]) {
   await page.evaluate(async ([family, weight]) => {
     const root = document.documentElement.style;
@@ -135,10 +131,38 @@ async function layout(browser, scale) {
         out.push(`overlap: ${a.querySelector(".tag")?.textContent} / ${b.querySelector(".tag")?.textContent}`);
     }
     for (const [w, r] of wins) if (r.bottom * PX > 890 || r.right * PX > 1390 || r.left * PX < 10) out.push(`near edge: ${w.querySelector(".tag")?.textContent} bottom ${(r.bottom * PX).toFixed(0)}mm`);
-    const fig = [...document.querySelectorAll("figure img")].map((im) => {
+    // every text line must sit inside its window's frame (border 4 UI px), in x and in y
+    const B = 4 * 1.4 / PX;
+    for (const w of document.querySelectorAll(".win")) {
+      const box = w.getBoundingClientRect();
+      const walker = document.createTreeWalker(w, NodeFilter.SHOW_TEXT);
+      for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+        if (!t.textContent.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(t);
+        for (const r of range.getClientRects()) {
+          if (r.left < box.left + B - 1 || r.right > box.right - B + 1 || r.top < box.top + B - 1 || r.bottom > box.bottom - B + 1)
+            out.push(`text outside frame in ${w.id || w.querySelector(".tag")?.textContent}: "${t.textContent.trim().slice(0, 30)}"`);
+        }
+      }
+    }
+    // smallest text: plain text (not KaTeX), and KaTeX separately (sub/superscripts are smaller by design)
+    let minText = 1e9, minTex = 1e9;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      if (!t.textContent.trim() || t.parentElement.closest("script, #opt-tag")) continue;
+      const size = parseFloat(getComputedStyle(t.parentElement).fontSize) * 0.75; // px -> pt
+      if (t.parentElement.closest(".katex")) minTex = Math.min(minTex, size); else minText = Math.min(minText, size);
+    }
+    out.push(`(info) smallest plain text ${minText.toFixed(1)} pt, smallest KaTeX glyph ${minTex.toFixed(1)} pt`);
+    const logos = [...document.querySelectorAll("#logos img, .qr4a")].map((im) => {
       const r = im.getBoundingClientRect();
       return `${im.getAttribute("src")}: ${(r.width * PX).toFixed(0)}x${(r.height * PX).toFixed(0)}mm, ${(im.naturalWidth / (r.width * PX / 25.4)).toFixed(0)} dpi`;
     });
+    const fig = [...logos, ...[...document.querySelectorAll("figure img, .frame img")].map((im) => {
+      const r = im.getBoundingClientRect();
+      return `${im.getAttribute("src")}: ${(r.width * PX).toFixed(0)}x${(r.height * PX).toFixed(0)}mm, ${(im.naturalWidth / (r.width * PX / 25.4)).toFixed(0)} dpi`;
+    })];
     return { problems: out, fig };
   });
   console.log("column gaps (mm):", gaps.map((g) => `${g.col} ${g.gapMm.toFixed(1)}`).join(", "));
@@ -161,33 +185,6 @@ w.compress_identical_objects() if hasattr(w, "compress_identical_objects") else 
 with open(src, "wb") as f: w.write(f)
 `]);
   await page.screenshot({ path: path.join(GEN, "preview-full.png") });
-  // font-options.png: the top band with each candidate quote font, everything else unchanged
-  const bandH = await page.evaluate(() => document.querySelector("#top").getBoundingClientRect().bottom + 12);
-  const shots = [];
-  for (const [key, font] of Object.entries(QUOTE_FONTS)) {
-    await setQuoteFont(page, font);
-    await page.evaluate(([key, name]) => {
-      let tag = document.querySelector("#opt-tag");
-      if (!tag) { tag = document.createElement("div"); tag.id = "opt-tag"; document.body.append(tag); }
-      tag.style.cssText = "position:absolute; right:15mm; top:6mm; padding:3mm 6mm; background:#fff; color:#c0392b; font:700 48pt/1 'DM Sans'; z-index:9";
-      tag.textContent = `${key} · ${name} Italic`;
-    }, [key, `${font[0]}${font[1] === 600 ? " SemiBold" : ""}`]);
-    const file = path.join(GEN, `opt-${key}.png`);
-    await page.screenshot({ path: file, clip: { x: 0, y: 0, width: VIEW.width, height: bandH } });
-    shots.push(file);
-  }
-  execFileSync("python3", ["-I", "-c", `
-from PIL import Image
-files = ${JSON.stringify(shots)}
-ims = [Image.open(f).convert("RGB") for f in files]
-w = 2400; ims = [i.resize((w, round(i.height * w / i.width)), Image.LANCZOS) for i in ims]
-out = Image.new("RGB", (w, sum(i.height for i in ims) + 12 * (len(ims) - 1)), "white")
-y = 0
-for i in ims: out.paste(i, (0, y)); y += i.height + 12
-out.save(${JSON.stringify(path.join(HERE, "font-options.png"))}, optimize=True)
-import os
-for f in files: os.remove(f)
-`]);
   await page.close();
 }
 execFileSync("python3", ["-I", "-c", `
