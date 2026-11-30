@@ -135,9 +135,30 @@ def quarter(a, block, ox, oy, lines, fx=False, fy=False):
 
 
 # ---------------------------------------------------------------------------
+def slanted_A(a, ax, H, lines, bars):
+    """Slanted A like the original: left leg steps 1 over / 2 down, right leg
+    1 over / 1 down (wide foot).  Stripes run parallel to the legs, 3 px apart;
+    each stripe is a closed inverted V (flat 2-px apex); crossbar stripes are
+    joined to the innermost stripe."""
+    for i in range(lines):
+        started = False
+        for y in range(H):
+            xl = ax - (y + 1) // 2 + 3 * i
+            xr = ax + 1 + y - 3 * i
+            if xr - xl < 1:
+                continue
+            if not started:
+                a.hline(y, xl, xr); started = True
+            else:
+                a.set(xl, y); a.set(xr, y)
+    k = 3 * (lines - 1)
+    for y in bars:
+        a.hline(y, ax - (y + 1) // 2 + k + 1, ax + y - k)
+
+
 # MIPAL, large: 3 stripes per stroke (lines at offsets 0, 2, 4)
 def mipal_large():
-    a = Art(82, 47)
+    a = Art(87, 47)
     L3 = (0, 1, 2)
     for i in L3:
         o = 2 * i
@@ -156,10 +177,6 @@ def mipal_large():
         a.vline(35 + o, o, 22)
         a.hline(o, 35 + o, 44)
         a.hline(17 - o, 41, 44)
-        # A: 2:1 legs, stripes 3 px apart; apex rows 0, 6, 12
-        for y in range(6 * i, 23):
-            c = 69 - (y - 6 * i + 1) // 2
-            a.set(c, y); a.set(139 - c, y)
         # a: ring of radius-9 corners, stem on the right, tails end at x=28
         a.hline(24 + o, 23, 25)
         a.vline(14 + o, 33, 37)
@@ -174,9 +191,7 @@ def mipal_large():
         a.vline(57 - o, 39, 41)
     quarter(a, Q10, 45, 0, L3)               # P bowl
     quarter(a, Q10, 45, 8, L3, fy=True)
-    for y in (15, 17, 19):                   # A crossbar, joined to inner legs
-        c = 69 - (y - 11) // 2
-        a.hline(y, c + 1, 138 - c)
+    slanted_A(a, 63, 23, 3, (15, 17, 19))   # left foot tucks under the P bowl
     quarter(a, Q10, 14, 24, L3, fx=True)     # a
     quarter(a, Q10, 25, 24, L3)
     quarter(a, Q10, 14, 37, L3, fx=True, fy=True)
@@ -189,7 +204,7 @@ def mipal_large():
 
 # MIPAL, small: 2 stripes per stroke (offsets 0, 2)
 def mipal_small():
-    a = Art(51, 27)
+    a = Art(54, 27)
     L2 = (0, 1)
     for i in L2:
         o = 2 * i
@@ -204,9 +219,6 @@ def mipal_small():
         a.vline(23 + o, o, 12)
         a.hline(o, 23 + o, 28)
         a.hline(9 - o, 27, 28)
-        for y in range(6 * i, 13):
-            c = 43 - (y - 6 * i + 1) // 2
-            a.set(c, y); a.set(87 - c, y)
         a.vline(9 + o, 19, 21)
         a.vline(20 - o, 19, 26)
         a.hline(26 - o, 14, 16)
@@ -217,7 +229,7 @@ def mipal_small():
         a.hline(26 - o, 24 + o, 31)
     quarter(a, Q6, 29, 0, L2)
     quarter(a, Q6, 29, 4, L2, fy=True)
-    a.hline(9, 42, 45)                        # A crossbar
+    slanted_A(a, 40, 13, 2, (9, 11))
     quarter(a, Q6, 9, 14, L2, fx=True)
     quarter(a, Q6, 15, 14, L2)
     quarter(a, Q6, 9, 21, L2, fx=True, fy=True)
@@ -369,28 +381,87 @@ FLAME_L = [  # x 48..62, y 0..10; white curl inside
 ]
 
 
+def circle_arc(cx, cy, r, ph0, ph1):
+    """Midpoint-circle pixels (clean 8-connected stair-steps) between angles
+    ph0..ph1 (degrees clockwise from +x, y down), ordered along the arc."""
+    pts = set()
+    x, y, err = r, 0, 1 - r
+    while x >= y:
+        for (dx, dy) in ((x, y), (y, x), (-y, x), (-x, y), (-x, -y), (-y, -x), (y, -x), (x, -y)):
+            pts.add((dx, dy))
+        y += 1
+        if err < 0:
+            err += 2 * y + 1
+        else:
+            x -= 1; err += 2 * (y - x) + 1
+    arc = [(dx, dy, math.degrees(math.atan2(dy, dx)) % 360) for dx, dy in pts]
+    arc = sorted(t for t in arc if ph0 <= t[2] <= ph1)
+    arc.sort(key=lambda t: t[2])
+    return [(cx + dx, cy + dy) for dx, dy, _ in arc]
+
+
+# one leaf unit, pointing N and NE (others are exact rotations); the stem
+# pixel it hangs from is (0,0) and not part of the leaf
+LEAF_UNIT = {0: [(0, -1), (-1, -2), (0, -2), (1, -2), (-1, -3), (0, -3), (1, -3), (0, -4)],
+             1: [(1, -1), (2, -1), (1, -2), (2, -2), (3, -2), (2, -3), (3, -3), (4, -4)]}
+
+
+def leaf_unit(k8):
+    pts = LEAF_UNIT[k8 % 2]
+    for _ in range(k8 // 2):
+        pts = [(-y, x) for x, y in pts]
+    return pts
+
+
+def laurel(S, cx, cy, r, ph0, ph1, step=4):
+    """Stem arc on the left, leaves hung every `step` stem pixels, outer and
+    inner alternating, each at 45 deg to the stem; right side = exact mirror."""
+    w = Art(S, S)
+    arc = circle_arc(cx, cy, r, ph0, ph1)
+    for (x, y) in arc:
+        w.set(x, y)
+    for j in range(2, len(arc) - 2, step):
+        (x0, y0), (x1, y1) = arc[j - 2], arc[j + 2]
+        g = math.degrees(math.atan2(-(y1 - y0), x1 - x0))      # growth, y up
+        ang = g + 45 if (j // step) % 2 == 0 else g - 45      # outer / inner
+        k8 = round((90 - ang) / 45) % 8
+        x, y = arc[j]
+        for (dx, dy) in leaf_unit(k8):
+            w.set(x + dx, y + dy)
+    for (x, y) in list(w.ink()):
+        w.set(S - 1 - x, y)
+    return w
+
+
+def shifted(src, S, d):
+    out = Art(S, S)
+    for (x, y) in src.ink():
+        out.set(x + d, y + d)
+    return out
+
+
 def snu_large():
-    S = 65
+    S, d = 71, 3              # 65-px centre pieces, moved in by 3 px
+    S0 = 65
     a = Art(S, S)
-    a.paint(wreath(S, 32, 32.5, 26, range(104, 245, 11), None, 45))
     # pen: band y-x in [-1,3], along s=x+y; nib tapers, slit, cap line
-    pen = Art(S, S)
-    for y in range(S):
-        for x in range(S):
-            d, s = y - x, x + y
+    pen = Art(S0, S0)
+    for y in range(S0):
+        for x in range(S0):
+            dd, s = y - x, x + y
             if not (8 <= s <= 123):
                 continue
             lo, hi = -1, 3
             if s >= 110: lo, hi = 0, 2
             if s >= 116: lo, hi = 1, 2
             if s >= 121: lo, hi = 1, 1
-            if lo <= d <= hi and s not in (15, 100) and not (d == 1 and 103 <= s <= 111):
+            if lo <= dd <= hi and s not in (15, 100) and not (dd == 1 and 103 <= s <= 111):
                 pen.set(x, y)
-    a.paint(pen)
-    # torch: band x+y in [63,67] along a=x-y; head wider; flame grid on top
-    tor = Art(S, S)
-    for y in range(S):
-        for x in range(S):
+    a.paint(shifted(pen, S, d))
+    # torch: band x+y in [63,67] along t=x-y; head wider; flame grid on top
+    tor = Art(S0, S0)
+    for y in range(S0):
+        for x in range(S0):
             e, t = x + y, x - y
             if -56 <= t <= 27 and 63 <= e <= 67 and not (t < -50 and e in (63, 67)):
                 tor.set(x, y)
@@ -400,9 +471,10 @@ def snu_large():
         for c, ch in enumerate(row):
             if ch == '#' and (48 + c) - r >= 42:
                 tor.set(48 + c, r)
-    a.paint(tor)
-    # book
-    b = Art(S, S)
+    a.paint(shifted(tor, S, d))
+    # wreath in front of pen and torch
+    a.paint(laurel(S, 35, 35, 29, 96, 248, step=3))
+    b = Art(S0, S0)
     b.rect(14, 28, 50, 52)
     b.rect(31, 53, 33, 53)
     b.frame(15, 29, 31, 51, 0)
@@ -411,12 +483,12 @@ def snu_large():
     text(b, "TAS", 30 - width("TAS"), 42)
     text(b, "LUX", 35, 35)
     text(b, "MEA", 35, 42)
-    a.paint(b)
-    sh = Art(S, S)
+    a.paint(shifted(b, S, d))
+    sh = Art(S0, S0)
     sh.grid(SHIELD_L, 23, 7, ink='#')
-    a.paint(sh)
+    a.paint(shifted(sh, S, d))
     tie = Art(S, S)
-    tie.rect(31, 58, 33, 62)
+    tie.rect(34, 63, 36, 68)
     a.paint(tie)
     a.despeckle()
     return a
@@ -537,7 +609,7 @@ def main():
     jobs = [('mipal-l', mipal_large(), BLUE, 'ref/mipal.png'),
             ('mipal-s', mipal_small(), BLUE, 'ref/mipal.png'),
             ('snu-l', snu_large(), NAVY, 'ref/snu.webp'),
-            ('snu-s', snu_small(), NAVY, 'ref/snu.webp')]
+            ]
     items = []
     for name, art, colour, ref in jobs:
         c = render(art, colour)
