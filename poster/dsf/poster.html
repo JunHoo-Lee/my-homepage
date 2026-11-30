@@ -99,7 +99,7 @@
   <div class="win paper" data-kind="paper" style="position:relative">
     <div class="tag">Clue 6 · <b>The Footprint Stones</b></div>
     <div class="q">Where did the training data go?</div>
-    <p class="a"><strong>Into the weights.</strong> At a weight-decay stationary point the mean training gradient is proportional to <span data-tex="-\theta"></span>. Moving the image until its loss gradient lines up with it is the DSF.</p>
+    <p class="a"><strong>Into the weights.</strong> At a weight-decay stationary point the mean training gradient is proportional to <span data-tex="-\theta"></span>; lining the image’s loss gradient up with it is the DSF.</p>
     <div class="math key">
       <span class="line" data-tex="\nabla_\theta L_{\mathcal{D}}(\theta) + \rho\,\theta \simeq 0 \;\;\Longrightarrow\;\; \bar g_{\mathcal{D}}(\theta) \propto -\theta"></span>
       <span class="line" data-tex="x_{t+1} = x_t - \eta_t\, \nabla_x\, d\big(\nabla_\theta \ell(f(x_t;\theta)),\, -\theta\big) \qquad \textsf{\small the DSF update}"></span>
@@ -113,7 +113,7 @@
       <div style="flex:1">
         <div class="q">What time do its clocks show?</div>
         <p class="a"><strong>10:10</strong>, the time on watch advertisements. Asked for a “plate”, it adds wine glasses and dishes. A copy would show any time: the drawings are its own, biases included.</p>
-        <p class="cap">Figure: Left: DSF (ResNet). Middle: real ImageNet. Right: MACO.</p>
+        <p class="cap">Left to right: DSF (ResNet), real ImageNet, MACO.</p>
       </div>
       <figure style="flex:none; width:180mm; margin-top:1mm"><img src="gen/fig-XAI_DFG.png" alt=""></figure>
     </div>
@@ -122,7 +122,7 @@
   <div class="win paper" data-kind="paper" style="position:relative">
     <div class="tag">Clue 8 · <b>The Conservator’s Bench</b></div>
     <div class="q">Can it be steered, and used?</div>
-    <p class="a"><strong>The same field, plus a nudge.</strong> Guidance, editing and inpainting change only the extra term. 100 DSF samples calibrate a quantized DINOv2 with no real images, comparable to real ImageNet.</p>
+    <p class="a"><strong>The same field, plus a nudge.</strong> Guidance, editing and inpainting change one term; 100 DSF samples calibrate a quantized DINOv2 without real images.</p>
     <div class="row" style="margin-top:2mm">
       <figure style="flex:none; width:150mm"><img src="gen/fig-cond.png" alt=""></figure>
       <div class="math" style="flex:1">
@@ -135,7 +135,7 @@
 
   <div class="win paper" id="open" data-kind="paper" style="position:relative">
     <div class="tag">Open questions</div>
-    <p class="a" style="margin-top:1mm">Not a replacement for diffusion generators. Does the <span data-tex="-\theta"></span> anchor hold across architectures and training recipes? Can sampling get cheaper than a parameter gradient per step? How far do broader domains and stronger samplers go?</p>
+    <p class="a" style="margin-top:1mm">Not a replacement for diffusion generators. Does the <span data-tex="-\theta"></span> anchor hold across architectures and recipes? Can steps avoid parameter gradients? Broader domains, stronger samplers?</p>
   </div>
 </div>
 
