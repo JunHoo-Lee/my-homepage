@@ -1,0 +1,26 @@
+{
+ "icon": {
+  "100": "pass",
+  "150": "pass",
+  "full": "pass",
+  "blur": "pass"
+ },
+ "icon-pixel": {
+  "100": "pass",
+  "150": "pass",
+  "full": "pass",
+  "blur": "pass"
+ },
+ "door": {
+  "100": "pass",
+  "150": "pass",
+  "full": "pass",
+  "blur": "pass"
+ },
+ "robot": {
+  "100": "pass",
+  "150": "pass",
+  "full": "pass",
+  "blur": "pass"
+ }
+}
