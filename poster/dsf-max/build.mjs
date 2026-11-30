@@ -129,8 +129,8 @@ async function layout(browser, scale) {
     }
     // decorations must not sit on the informative text or figures (the hit test: what is on top at sample points)
     const covered = [];
-    for (const l of document.querySelectorAll("#deco-over, #deco-under, #deco-over *, #deco-under *")) l.style.pointerEvents = "auto";
-    const targets = [...document.querySelectorAll(".win, .top .title, .top .byline, .top .credit, .top .question, .maplabel, .marker")];
+    for (const l of document.querySelectorAll(".d svg polygon, .d svg path, .d svg circle, .d svg ellipse, .d svg rect, .d svg text, .d img, .d > div")) l.style.pointerEvents = "auto";
+    const targets = [...document.querySelectorAll(".win, .top .title, .top .byline, .top .credit, .top .question, .top .quote, .maplabel, .marker")];
     for (const el of targets) {
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       const rects = [];
@@ -141,15 +141,22 @@ async function layout(browser, scale) {
       }
       for (const im of el.querySelectorAll("img")) rects.push(im.getBoundingClientRect());
       for (const r of rects) {
-        for (const [fx, fy] of [[0.1, 0.5], [0.5, 0.5], [0.9, 0.5], [0.3, 0.2], [0.7, 0.8], [0.02, 0.1], [0.98, 0.9]]) {
-          const x = r.left + r.width * fx, y = r.top + r.height * fy;
+        const step = 6 / PX, sx = [], sy = [0.15, 0.5, 0.85];
+        for (let x = r.left + 0.5; x <= r.right - 0.5; x += step) sx.push(x);
+        sx.push(r.right - 0.5);
+        if (r.height > 3 * step) { sy.length = 0; for (let y = r.top + 0.5; y <= r.bottom; y += step) sy.push((y - r.top) / r.height); }
+        for (const [x, fy] of sx.flatMap((x) => sy.map((fy) => [x, fy]))) {
+          const y = r.top + r.height * fy;
           const hit = document.elementFromPoint(x, y);
-          if (hit && hit.closest("#deco-over, #deco-under")) { covered.push(`${hit.closest(".d")?.dataset.name || "deco"} over ${name(el.closest(".win") || el) || el.className} at ${(x * PX).toFixed(0)},${(y * PX).toFixed(0)}mm`); }
+          if (hit && hit.closest("#deco-over, #deco-under")) {
+            const key = `${hit.closest(".d")?.dataset.name || "deco"} over ${name(el.closest(".win") || el) || el.className}`;
+            if (!covered.some((c) => c.startsWith(key + " at"))) covered.push(`${key} at ${(x * PX).toFixed(0)},${(y * PX).toFixed(0)}mm`);
+          }
         }
       }
     }
     out.push(...[...new Set(covered)]);
-    for (const l of document.querySelectorAll("#deco-over, #deco-under, #deco-over *, #deco-under *")) l.style.pointerEvents = "";
+    for (const l of document.querySelectorAll(".d *")) l.style.pointerEvents = "";
     let minText = 1e9, minTex = 1e9;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let t = walker.nextNode(); t; t = walker.nextNode()) {

@@ -1,46 +1,77 @@
-# DSF poster (NeurIPS 2026)
+# DSF poster, HYPER-MAXIMALIST edition (NeurIPS 2026)
 
-A 140 x 90 cm landscape poster for *Discriminative Score Function*, drawn as a screen from the
-game at `/play/dsf`: the paper title and Feynman's sentence on top, the island in the middle with
-the sites numbered, the clue windows around it, one DSF run as a filmstrip and the answer under the door.
+A deliberately over-the-top second version of the poster in `poster/dsf/`: the same 140 x 90 cm page,
+the same content, figures and layout, restyled as an extreme advertisement (mobile MMORPG VIP reward
+screen + pachinko jackpot + discount-store POP + casino marquee + gacha SSR reveal). The original
+poster in `poster/dsf/` is untouched.
+
+What stays as in the original: every text, the formulas (KaTeX, unchanged), the result figures
+(sample grids, clock figure, filmstrip frames, unaltered), the island map with its eight numbered
+lamps, the logos (unmodified, on a light plaque), the QR (same image, clean white quiet zone), the
+reading order and the plate positions. Body text stays on light plates (30 pt minimum, captions 24 pt).
+
+What is added: a procedurally generated galaxy (nebulae, Milky Way band, bokeh, sparkles, lightning,
+raining coins, confetti), rainbow rays and a halo behind the island, a dark casino sign with marquee
+bulbs behind the title, gold 3D type (title, Feynman's sentence, "It can.", the map label), hologram
+type and edges, gold bevel frames with gem corners on every plate, VIP1 to VIP8 badges on the clues,
+medal markers on the map, joke seals, starburst stickers, ribbons in every gap, an LED event banner,
+a "777 JACKPOT REELS" header on the filmstrip, an SSR card for the verdict, and five guardians.
 
 ## Rebuild
 
-    node poster/dsf/build.mjs            # dsf-poster.pdf (exactly 1400 x 900 mm) + dsf-poster-preview.png
-    node poster/dsf/build.mjs --crops    # also gen/crop-*.png, zoomed checks
+    node poster/dsf-max/build.mjs             # everything: art, layout, checks, PDF, preview, QR decode
+    node poster/dsf-max/build.mjs --fast      # reuse the generated art in gen/
+    node poster/dsf-max/build.mjs --crops     # also gen/crop-*.png, zoomed checks
+    node poster/dsf-max/build.mjs --grid      # with a 50 mm planning grid (do not print)
 
-Needs Node with Playwright (a global install is fine), `python3` with Pillow and pypdf, and
-`pdftoppm`/`pdfimages` (poppler) only if the paper figures in `gen/` must be extracted again
-(set `DSF_SRC` to the paper's `image/` folder).
+Needs the same tools as `poster/dsf/` (Node with Playwright, `python3` with Pillow, numpy and pypdf,
+`pdftoppm`), the CC0 Ninja Adventure pack (folder in `NINJA`, see `gen_max.py`) and, for the QR
+decode check, the `jsqr` and `pngjs` packages (folder in `QR_MODULES`).
 
-- `build.mjs` exports the island from `app/play/dsf/map.ts` and `engine/atlas.ts` (via jiti), runs
-  `gen.py` (pixel art) and `qr_options.py poster` (the QR), renders the formulas with KaTeX, lays out
-  `poster.html` in Chromium, draws each window's 9-slice frame at its measured size, checks that no
-  text leaves its frame and prints the PDF and the preview.
-- `gen.py` composes all pixel art with Pillow, nearest neighbour and integer scales only: the sea and
-  island with the game's night and dawn grades (ported from `engine/grade.ts`, `sea.ts`, `render.ts`),
-  joined by a narrow ordered-dither band; the window frames; the suspects; the clue 3 schematic.
-  Map pixel 0.7 mm, interface pixel 1.4 mm, all files about 109 dpi.
-- Text, numbers and formulas come from `app/play/dsf/content.ts`, `script.ts` and the paper's LaTeX.
-- `font-options.png` and `logo-options.png` are earlier comparison sheets for the author; they are not
-  build inputs (`qr-options.mjs` regenerates `logo-options.png` and needs the `qrcode`, `jsqr`, `pngjs`
-  packages via `QR_MODULES`).
+- **Raster pipeline.** Chromium's vector PDF does not cope with this many filters and blend modes, so
+  `build.mjs` screenshots the laid-out page at device scale 1.35 (7143 x 4593 px, 129.6 dpi) and wraps
+  that single JPEG (quality 90) in a one-page PDF of exactly 1400 x 900 mm (`dsf-poster-max.pdf`),
+  plus `dsf-poster-max-preview.png` (2800 x 1800). The QR is then decoded from a render of the PDF.
+- Checks printed by the build: text leaving its plate, plates overlapping, plates near the page edge,
+  any decoration painted over informative text or a figure (hit test on a 6 mm grid), smallest text size.
+- `gen_max.py island | bg | beasts` makes `gen/island.png` (the island alone, the moat filled with
+  cosmic water), `gen/galaxy.jpg` (5600 x 3600, 101.6 dpi) and the guardians. It imports the original
+  `gen.py` (copied here) for the island and the suspects.
+- `deco.js` is the ornament kit (SVG crowns, gems, medals, seals, starbursts, laurels, trophies,
+  arrows, bolts, hearts, stars, explosions) and the placing code; `placements.js` says where every piece goes.
+- Copied unchanged from `poster/dsf/gen/`: `qr-poster.png`, `fig-*.png`, `traj-*.png`, `schematic.png`,
+  `arrow.png`, `logo-snu.png`, `sprite-*Stone.png`, `map.json` (regenerated by the full build).
 
-## QR code
+## The guardians
 
-Level H, encodes exactly `https://junhoo.me/play/dsf`, with the site icon (`app/icon.svg`) on a light
-badge of 8 of 33 modules (24 % of the symbol). `gen/qr/matrix.json` holds the module matrix (from the
-`qrcode` package) and `gen/qr/icon-256.png` the rendered icon; `qr_options.py poster gen/qr` writes
-`gen/qr-poster.png` at 15 px per module, printed at 3.64 mm per module (symbol 12.0 cm, plus a
-4-module quiet zone). It is decode-checked from the rendered PDF. `public/dsf/assets/play-qr.*` is not used.
+All are pixel art enlarged by whole factors (nearest neighbour), with CSS glows:
 
-## Sources and licences
+- Golden lion: the Ninja Adventure lion faceset, gradient-mapped to gold.
+- White tiger: the same lion head mapped to ice white, with hand-placed black stripes and blue eyes.
+- Goddess: the princess faceset with gold hair, a jewelled diadem, a rainbow halo and gold wings.
+- Dragon: the dragon boss's head, wings and body segments, recoloured crimson and gold and re-assembled.
+- Mascot: the game's own robot (from `public/play/dsf/world/atlas.png`) with a pixel crown and gold wings.
+- Gold wings: the dragon boss's wing, gradient-mapped to gold.
 
-- Pixel art: Ninja Adventure Asset Pack by Pixel-boy and AAA, CC0
-  (https://pixel-boy.itch.io/ninja-adventure-asset-pack), plus sprites drawn for the game.
-- Fonts used: Jersey 10 and DM Sans (`public/fonts/`), Instrument Serif Italic (`fonts/instrument-serif/`,
-  from github.com/google/fonts), all SIL Open Font License 1.1, licence files alongside; KaTeX fonts (MIT).
-- Logos: the Seoul National University emblem and the MIPAL mark were supplied by the author
-  (`logos/ref/`) and are used unmodified (the SNU webp is converted losslessly to PNG for the PDF).
-- Result figures: from the paper (uncond, cond, XAI_DFG, and the six trajectory frames of main_process),
-  rasterized or extracted at the native resolution of their embedded images, unmodified.
+## Truthfulness
+
+The slogans are parody in ad-speak. Every factual hook is true of the paper: training-free, no labels,
+no generator, no real images, starts from pure noise, ResNet / DETR / DINOv2 / CLIP, 100 DSF samples
+calibrate a quantized DINOv2, NeurIPS 2026, the game takes about 9 minutes. "SSR", "UR", "VIP",
+"JACKPOT", "LIMITED EVENT", "GRAND OPENING", "NEW!!", "Reviewer 2 could not stop it" and the
+seals ("100% LABEL FREE", "CERTIFIED TRAINING FREE", "NO GENERATOR INSIDE", ...) are jokes, not awards
+or endorsements; no real organisation's seal, brand, logo, game or mascot is used.
+
+## Sources and licences of everything added
+
+- Ninja Adventure Asset Pack by Pixel-boy and AAA, CC0 1.0
+  (https://pixel-boy.itch.io/ninja-adventure-asset-pack): lion faceset, princess faceset, dragon boss
+  parts. Recoloured and re-assembled by `gen_max.py`.
+- Fonts, each from github.com/google/fonts with its licence alongside, all SIL Open Font License 1.1:
+  Titan One (`fonts/titan-one/`), Bungee and Bungee Shade (`fonts/bungee/`, `fonts/bungee-shade/`),
+  Monoton (`fonts/monoton/`), Dela Gothic One (`fonts/dela-gothic-one/`, Japanese shout words),
+  Black Han Sans (`fonts/black-han-sans/`, Korean). From the original: Jersey 10, DM Sans, Instrument Serif.
+- Emoji ornaments (a handful): Noto Color Emoji as installed on the build machine (SIL OFL 1.1).
+- Everything else (galaxy, rays, ornaments, seals, stickers, frames) is generated by `gen_max.py`,
+  `deco.js` and `poster.css` in this folder.
+- Logos, figures, QR and the game's art: as in `poster/dsf/README.md`.
