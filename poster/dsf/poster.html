@@ -13,36 +13,34 @@
 <div class="abs top" id="top">
   <div class="title outlined">Discriminative Score Function:<br>Turning Pretrained Models into Functional Generative Priors</div>
   <div class="byline outlined"><span class="venue">NeurIPS 2026</span> Junhoo Lee, Hyeonjin Kim, Sangbum Han, Nojun Kwak · Seoul National University (Junhoo Lee is now at KAIST)</div>
-  <div class="epigraph"><span class="quote outlined">What I cannot create, I do not understand.</span><span class="credit outlined">Richard P. Feynman, on his blackboard, 1988</span></div>
+  <div class="epigraph"><span class="quote outlined">What I cannot create, I do not understand.</span><span class="credit">Richard P. Feynman, on his blackboard, 1988</span></div>
   <div class="question outlined">A discriminative model understands images. Then it must be able to create them. <span class="canit">Can it?</span></div>
 </div>
 
 <!-- ============================================================ the island: markers, label, one trajectory in the moat -->
-<div class="abs maplabel outlined" style="left:700mm; top:309mm">THE SEALED DOOR</div>
-<div class="abs traj" style="left:604.0mm; top:451mm"><img src="gen/traj-0.png" alt=""><span class="tlab" data-tex="x_0"></span></div>
-<div class="abs traj" style="left:754.4mm; top:425mm"><img src="gen/traj-1.png" alt=""><span class="tlab" data-tex="x_1"></span></div>
-<div class="abs traj" style="left:604.0mm; top:401mm"><img src="gen/traj-2.png" alt=""><span class="tlab" data-tex="x_2"></span></div>
-<div class="abs traj" style="left:754.4mm; top:375mm"><img src="gen/traj-3.png" alt=""><span class="tlab" data-tex="x_3"></span></div>
-<div class="abs traj" style="left:604.0mm; top:351mm"><img src="gen/traj-4.png" alt=""><span class="tlab" data-tex="x_4"></span></div>
-<div class="abs traj" style="left:754.4mm; top:325mm"><img src="gen/traj-5.png" alt=""><span class="tlab" data-tex="x_T"></span></div>
-<div class="abs marker" style="left:728.0mm; top:598.0mm">1</div>
-<div class="abs marker" style="left:660.8mm; top:486.0mm">2</div>
-<div class="abs marker" style="left:526.4mm; top:441.2mm">3</div>
-<div class="abs marker" style="left:492.8mm; top:295.6mm">4</div>
-<div class="abs marker" style="left:649.6mm; top:239.6mm">5</div>
-<div class="abs marker" style="left:851.2mm; top:250.8mm">6</div>
-<div class="abs marker" style="left:907.2mm; top:385.2mm">7</div>
-<div class="abs marker" style="left:907.2mm; top:463.6mm">8</div>
+<div class="abs maplabel outlined" style="left:700mm; top:303.5mm">THE SEALED DOOR</div>
+<div class="abs marker" style="left:728.0mm; top:592.4mm">1</div>
+<div class="abs marker" style="left:660.8mm; top:480.4mm">2</div>
+<div class="abs marker" style="left:526.4mm; top:435.6mm">3</div>
+<div class="abs marker" style="left:492.8mm; top:290.0mm">4</div>
+<div class="abs marker" style="left:649.6mm; top:234.0mm">5</div>
+<div class="abs marker" style="left:851.2mm; top:245.2mm">6</div>
+<div class="abs marker" style="left:907.2mm; top:379.6mm">7</div>
+<div class="abs marker" style="left:907.2mm; top:458.0mm">8</div>
 
 <!-- ============================================================ left column: night, the theory -->
-<div class="abs col" id="left" style="left:15mm; top:210mm; width:calc(var(--u) * 307); height:675mm">
+<div class="abs col" id="left" style="left:15mm; top:198mm; width:calc(var(--u) * 307); height:687mm">
 
   <div class="win paper" data-kind="paper" style="position:relative">
-    <div class="tag">Clue 1 · <b>The Slab on the Shore</b></div>
-    <div class="q">Can a frozen classifier draw?</div>
-    <p class="a"><strong>It can draw.</strong> From noise: no label, no prompt, no target image, no second network.</p>
-    <figure style="width:205mm; margin-left:auto; margin-right:auto"><img src="gen/fig-uncond.png" alt="">
-      <figcaption class="cap">Unconditional samples, top to bottom: DINOv2, DETR, ResNet.</figcaption></figure>
+    <div class="row" style="gap:8mm">
+      <div style="flex:1">
+        <div class="tag">Clue 1 · <b>The Slab on the Shore</b></div>
+        <div class="q">Can a frozen classifier draw?</div>
+        <p class="a"><strong>It can draw.</strong> From noise: no label, no prompt, no target image, no second network.</p>
+      </div>
+      <figure style="flex:none; width:235mm; margin-top:0"><img src="gen/fig-uncond.png" alt="">
+        <figcaption class="cap">Unconditional samples, top to bottom: DINOv2, DETR, ResNet.</figcaption></figure>
+    </div>
   </div>
 
   <div class="win paper" id="suspects" data-kind="paper" style="position:relative">
@@ -57,34 +55,36 @@
   </div>
 
   <div class="win paper" data-kind="paper" style="position:relative">
-    <div class="tag">Clue 2 · <b>The Needle Field</b></div>
+    <div class="tag">Clue 2 · 4 · <b>The Needle Field, The Selection Garden</b></div>
     <div class="q">What does it take to create an image?</div>
-    <p class="a"><strong>Finding the sliver.</strong> Almost every arrangement of 224 × 224 × 3 = 150,528 numbers is noise; real images lie on a thin manifold.</p>
+    <p class="a"><strong>Finding the sliver, by choosing.</strong> Creating is drawing from <span data-tex="p(x)"></span>; keeping the most real of six neighbours, again and again, is score ascent.</p>
     <div class="math">
-      <span class="line" data-tex="\text{generate} \;\equiv\; \text{draw } x \sim p(x) \qquad x_{t+1} = x_t + \eta_t\, \nabla_x \log p(x_t)"></span>
+      <span class="line" data-tex="\text{generate} \;\equiv\; \text{draw } x \sim p(x)"></span>
+      <span class="line" data-tex="x_{t+1} = \operatorname*{arg\,max}_{x' \in \mathcal{N}(x_t)} p(x') \;\xrightarrow{\;\eta \to 0\;}\; x_{t+1} = x_t + \eta_t\, \nabla_x \log p(x_t)"></span>
     </div>
   </div>
 
   <div class="win paper" data-kind="paper" style="position:relative">
     <div class="tag">Clue 3 · <b>The Hall of Two Looks</b></div>
     <div class="q">What does a classifier already know?</div>
-    <p class="a"><strong>Where pictures live.</strong> On a real picture it agrees with itself; off the manifold it changes its mind. A model that generalizes already knows where the sliver is.</p>
+    <p class="a"><strong>Where pictures live.</strong> A model that generalizes already knows where the sliver is.</p>
     <figure class="schem">
       <img src="gen/schematic.png" alt="">
-      <span class="sl chalk" style="left:1.2%; top:5%">function space: where the model lives</span>
-      <span class="sl chalk tex" style="left:61.5%; top:3%" data-tex="\mathcal{F}(\mathcal{D}_s) \simeq \mathcal{F}(\mathcal{D}_t)"></span>
-      <span class="sl chalk" style="left:1.2%; bottom:4%">image space</span>
-      <span class="sl ink tex" style="left:13.5%; top:52%" data-tex="\mathcal{D}_s"></span>
-      <span class="sl ink tex" style="left:43.5%; top:52%" data-tex="\mathcal{D}_t"></span>
-      <span class="sl ink tex" style="left:28%; top:64%" data-tex="\mathcal{M}"></span>
-      <span class="sl chalk tex" style="left:84%; bottom:6%" data-tex="\mathbb{R}^{hw}"></span>
+      <span class="chip" style="left:1.5%; top:3%" data-tex="\text{function space: where the model lives}"></span>
+      <span class="chip" style="left:57%; top:5%" data-tex="\mathcal{F}(\mathcal{D}_s) \simeq \mathcal{F}(\mathcal{D}_t)"></span>
+      <span class="chip" style="left:68%; top:31%" data-tex="\mathcal{F}(\text{noise})"></span>
+      <span class="chip" style="right:1.5%; bottom:3%" data-tex="\text{image space}"></span>
+      <span class="chip" style="left:22%; top:52%" data-tex="\mathcal{D}_s"></span>
+      <span class="chip" style="left:39%; top:62%" data-tex="\mathcal{D}_t"></span>
+      <span class="chip" style="left:10%; top:84%" data-tex="\mathcal{M}"></span>
+      <span class="chip" style="left:66%; top:71%" data-tex="\text{noise}"></span>
     </figure>
     <p class="cap">Datasets from the same manifold train nearby models, so the model marks the manifold.</p>
   </div>
 </div>
 
 <!-- ============================================================ right column: dawn, the answer -->
-<div class="abs col" id="right" style="right:15mm; top:210mm; width:calc(var(--u) * 307); height:675mm">
+<div class="abs col" id="right" style="right:15mm; top:198mm; width:calc(var(--u) * 307); height:687mm">
 
   <div class="win paper" data-kind="paper" style="position:relative">
     <div class="tag">Clue 5 · <b>The Dark Room</b></div>
@@ -104,7 +104,7 @@
       <span class="line" data-tex="\nabla_\theta L_{\mathcal{D}}(\theta) + \rho\,\theta \simeq 0 \;\;\Longrightarrow\;\; \bar g_{\mathcal{D}}(\theta) \propto -\theta"></span>
       <span class="line" data-tex="x_{t+1} = x_t - \eta_t\, \nabla_x\, d\big(\nabla_\theta \ell(f(x_t;\theta)),\, -\theta\big) \qquad \textsf{\small the DSF update}"></span>
     </div>
-    <p class="cap">On the map: one DSF run (paper overview figure), <span data-tex="x_0"></span> to <span data-tex="x_T"></span>, rising up the moat to the door.</p>
+    <p class="cap">One run of this update is the filmstrip under the island.</p>
   </div>
 
   <div class="win paper" data-kind="paper" style="position:relative">
@@ -134,17 +134,10 @@
   </div>
 </div>
 
-<!-- ============================================================ beside the shore: clue 4 and the game -->
-<div class="win paper" id="clue4" data-kind="paper" style="left:452mm; top:569mm; width:calc(var(--u) * 150)">
-  <div class="tag">Clue 4 · <b>The Selection Garden</b></div>
-  <div class="q">Is telling real from unreal enough?</div>
-  <p class="a"><strong>Choosing is a direction.</strong> Keep the most real of six neighbours, again and again: a picture comes out of the static.</p>
-  <div class="math"><span class="line" data-tex="x_{t+1} = \operatorname*{arg\,max}_{x' \in \mathcal{N}(x_t)} \; p(x')"></span></div>
-</div>
-
-<div class="win paper" id="unsolved" data-kind="paper" style="left:750mm; top:576mm; width:calc(var(--u) * 142)">
+<!-- ============================================================ beside the shore: what is still open -->
+<div class="win paper" id="unsolved" data-kind="paper" style="left:452mm; top:565mm; width:calc(var(--u) * 150)">
   <div class="tag">Still unsolved</div>
-  <p class="a" style="margin-top:2mm">Not a replacement for diffusion generators. The <span data-tex="-\theta"></span> anchor is a proxy that can depend on architecture and training recipe, and each step needs parameter gradients. Broader domains and stronger samplers remain future work.</p>
+  <p class="a" style="margin-top:1mm">Not a replacement for diffusion generators. The <span data-tex="-\theta"></span> anchor is a proxy that can depend on architecture and training recipe; each step needs parameter gradients.</p>
 </div>
 
 <div class="win paper" id="qrbox" data-kind="paper" style="right:15mm; top:10mm; width:calc(var(--u) * 122)">
@@ -155,15 +148,32 @@
   <div class="a" style="font-size:26pt">Project page: <b>junhoo.me/dsf</b></div>
 </div>
 
-<!-- ============================================================ under the door: the answer, and what is still open -->
-<div class="win slate" id="verdict" data-kind="slate" style="left:452mm; top:742mm; width:calc(var(--u) * 354)">
-  <div class="tag">The Sealed Door · answered</div>
-  <div class="row" style="align-items:center; justify-content:space-between">
-    <div class="itcan">It can.</div>
-    <div style="padding:4mm 6mm 0 0"><span class="stamp">Accept, with<br>minor revisions</span></div>
+<!-- ============================================================ under the island: one run, then the answer -->
+<div class="win paper" id="film" data-kind="paper" style="left:452mm; top:676mm; width:calc(var(--u) * 354)">
+  <div class="tag">Static becomes a picture · <b>one DSF run</b></div>
+  <div class="film">
+    <div class="frame"><img src="gen/traj-0.png" alt=""><span class="tlab" data-tex="x_0"></span></div>
+    <img class="arrow" src="gen/arrow.png" alt="">
+    <div class="frame"><img src="gen/traj-1.png" alt=""><span class="tlab" data-tex="x_1"></span></div>
+    <img class="arrow" src="gen/arrow.png" alt="">
+    <div class="frame"><img src="gen/traj-2.png" alt=""><span class="tlab" data-tex="x_2"></span></div>
+    <img class="arrow" src="gen/arrow.png" alt="">
+    <div class="frame"><img src="gen/traj-3.png" alt=""><span class="tlab" data-tex="x_3"></span></div>
+    <img class="arrow" src="gen/arrow.png" alt="">
+    <div class="frame"><img src="gen/traj-4.png" alt=""><span class="tlab" data-tex="x_4"></span></div>
+    <img class="arrow" src="gen/arrow.png" alt="">
+    <div class="frame"><img src="gen/traj-5.png" alt=""><span class="tlab" data-tex="x_T"></span></div>
   </div>
-  <div class="contra">What I understand, I can create.</div>
-  <p class="a" style="margin-top:2mm">Feynman’s line was never a verdict against the model. It was a prediction about it.</p>
+  <p class="cap">One run of the DSF update (clue 6), from the paper’s overview figure: <span data-tex="x_0"></span> is noise, <span data-tex="x_T"></span> a picture.</p>
+</div>
+
+<div class="win slate" id="verdict" data-kind="slate" style="left:452mm; bottom:14mm; width:calc(var(--u) * 354)">
+  <div class="row" style="justify-content:space-between; align-items:flex-start">
+    <div class="tag">The Sealed Door · answered</div>
+    <span class="stamp" style="margin:2mm 4mm 0 0; font-size:40pt">Accept, with minor revisions</span>
+  </div>
+  <div class="answer"><span class="itcan">It can.</span> <span class="contra">What I understand, I can create.</span></div>
+  <p class="a" style="margin-top:1mm">Feynman’s line was never a verdict against the model. It was a prediction about it.</p>
 </div>
 
 <script>

@@ -28,7 +28,7 @@ P_MM = 0.7  # map art pixel, mm
 BG_W, BG_H = 2000, 1286  # poster in map art pixels
 UP = 3  # map art pixel -> image pixels
 UI_UP = 6  # UI art pixel -> image pixels
-MX, MY = 664, 236  # where the 672 x 800 map sits on the poster, art px
+MX, MY = 664, 228  # where the 672 x 800 map sits on the poster, art px
 TILE = 16
 
 # ------------------------------------------------------------------ grades (engine/grade.ts)
@@ -441,75 +441,113 @@ def make_frames(path):
 
 # ------------------------------------------------------------------ clue 3: the paper's functor figure, redrawn
 
-SCH_W, SCH_H = 580, 124  # art px (0.7 mm): upper floor 0..32, ground floor 60..124
+SCH_W, SCH_H = 580, 192  # art px (0.7 mm): upper floor 0..56, gap, ground floor 80..192
 SCH_GRID = [
-    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-    "~~~~.==.........==.~~~~~~~~~~~~~~~~~",
-    "~~~~.==.........==.~~~~~~~~~~~~~~~~~",
-    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~........~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~............~~~~~~~~~~~~~~~~~~~~~",
+    "~~~...............~~~~~~~~~~~~~~~~~~~",
+    "~~~~..............~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~..........~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
 ]
-SCH = {"ds": (6 * TILE, 60 + 24), "dt": (17 * TILE, 60 + 24), "sea": (470, 96), "lamp": (330, 0), "far": (500, 0)}
+LOW = 80
+SCH = {"ds": (112, LOW + 16), "dt": (208, LOW + 40), "sea": (470, LOW + 66), "lamp": (300, 12), "far": (490, 12)}
 
 
 def line(px, a, b, col, dash=0):
     (x0, y0), (x1, y1) = a, b
     n = max(abs(x1 - x0), abs(y1 - y0))
+    pts = []
     for i in range(n + 1):
         if dash and (i // dash) % 2:
             continue
         x = round(x0 + (x1 - x0) * i / n)
         y = round(y0 + (y1 - y0) * i / n)
+        pts.append((x, y))
+    # dark outline first, then the dots, so the line reads on slate, on paper and on grass
+    for x, y in pts:
+        for dx in (-1, 0, 1, 2):
+            for dy in (-1, 0, 1):
+                if px[x + dx, y + dy] != col:
+                    px[x + dx, y + dy] = hex_rgb("#141b1b") + (255,)
+    for x, y in pts:
         px[x, y] = col
+        px[x + 1, y] = col
+
+
+def border(img, col, w=2):
+    px = img.load()
+    for x in range(img.width):
+        for k in range(w):
+            px[x, k] = col
+            px[x, img.height - 1 - k] = col
+    for y in range(img.height):
+        for k in range(w):
+            px[k, y] = col
+            px[img.width - 1 - k, y] = col
 
 
 def make_schematic():
     global GRID
     atlas = Image.open(os.path.join(PUB, "world", "atlas.png")).convert("RGBA")
     A = data()["ATLAS"]
+    crop = lambda n, top=0, h=None: atlas.crop((A[n][0], A[n][1] + top, A[n][0] + A[n][2], A[n][1] + (h or A[n][3])))
     im = Image.new("RGBA", (SCH_W, SCH_H), (0, 0, 0, 0))
-    # upper floor: function space, a slate plane with a pixel border
-    up = Image.new("RGBA", (SCH_W, 32), hex_rgb("#1b1f2e") + (255,))
-    for x in range(SCH_W):
-        up.putpixel((x, 0), hex_rgb("#4a5270") + (255,))
-        up.putpixel((x, 31), hex_rgb("#4a5270") + (255,))
-    for y in range(32):
-        up.putpixel((0, y), hex_rgb("#4a5270") + (255,))
-        up.putpixel((SCH_W - 1, y), hex_rgb("#4a5270") + (255,))
+    edge = hex_rgb("#141b1b") + (255,)
+    # upper floor: function space, a slate slab; the trained model is the one lit lamp, with its pool of light
+    up = Image.new("RGBA", (SCH_W, 56), hex_rgb("#1b1f2e") + (255,))
+    upx = up.load()
+    lx, ly = SCH["lamp"]
+    cx, cy = lx + 8, ly + 10
+    for y in range(56):
+        for x in range(SCH_W):
+            d2 = (x - cx) ** 2 + ((y - cy) * 1.15) ** 2
+            for r, col, a in ((44, "#2c345a", 255), (32, "#4a5270", 255), (22, "#7c8cb4", 140)):
+                if d2 <= r * r and BAYER4[y % 4][x % 4] * 16 + 8 < a:
+                    upx[x, y] = hex_rgb(col) + (255,)
+    border(up, hex_rgb("#4a5270") + (255,))
     im.alpha_composite(up, (0, 0))
-    # ground floor: a patch of static sea with a small islet (the manifold), the game's own tiles
+    im.alpha_composite(crop("lamp"), (lx, ly))
+    fx, fy = SCH["far"]
+    im.alpha_composite(crop("lampOff"), (fx, fy))
+    # ground floor: a slab of the static sea with a rounded islet made of the map's own tiles
     rnd = Park(77)
-    sea_t = pattern(rnd, 0.16, False, RAMP)
-    ground = Image.new("RGBA", (SCH_W, 64), hex_rgb(SEA_BASE) + (255,))
-    ground.alpha_composite(tiled(sea_t, SCH_W, 64))
+    low = Image.new("RGBA", (SCH_W, SCH_H - LOW), hex_rgb(SEA_BASE) + (255,))
+    low.alpha_composite(tiled(pattern(rnd, 0.14, False, RAMP), SCH_W, SCH_H - LOW))
     GRID = SCH_GRID
     islet = bake_ground(atlas)
     GRID = None
-    ground.alpha_composite(islet.crop((0, 0, min(SCH_W, islet.width), 64)))
-    im.alpha_composite(ground, (0, 60))
-    px = im.load()
-    # one glowing point of static out in the sea
+    low.alpha_composite(islet.crop((0, 0, SCH_W, SCH_H - LOW)), (0, 0))
+    border(low, edge)
+    im.alpha_composite(low, (0, LOW))
+    # two marked samples of the manifold: a signboard and a slab
+    dsx, dsy = SCH["ds"]
+    dtx, dty = SCH["dt"]
+    im.alpha_composite(crop("board"), (dsx - 8, dsy))
+    im.alpha_composite(crop("slab"), (dtx - 8, dty))
+    # one point of static out in the sea
     sx, sy = SCH["sea"]
-    gx, gy, gw, gh = A["glow0"]
-    glow = atlas.crop((gx, gy, gx + gw, gy + gh))
-    im.alpha_composite(glow, (sx - 3, sy - 3))
-    # the trained model: a lit lamp on the upper floor; elsewhere, an unlit one
-    lx, ly = SCH["lamp"]
-    ax, ay, aw, ah = A["lamp"]
-    im.alpha_composite(atlas.crop((ax, ay + 4, ax + aw, ay + 32)), (lx, ly + 2))
-    fx, fy = SCH["far"]
-    ax, ay, aw, ah = A["lampOff"]
-    im.alpha_composite(atlas.crop((ax, ay + 4, ax + aw, ay + 32)), (fx, fy + 2))
     px = im.load()
-    gold, rust = hex_rgb("#ffe18d") + (255,), hex_rgb("#965340") + (255,)
-    top = (lx + 8, 30)
-    for k in ("ds", "dt"):
-        x, y = SCH[k]
-        line(px, (x, y), top, rust)
-        line(px, (x + 1, y), (top[0] + 1, top[1]), rust)
-    # the sea point lifts somewhere else
-    line(px, (sx, sy - 4), (fx + 8, 30), gold, dash=3)
-    line(px, (sx + 1, sy - 4), (fx + 9, 30), gold, dash=3)
+    for dx in range(-4, 5):
+        for dy in range(-4, 5):
+            if abs(dx) + abs(dy) <= 4:
+                px[sx + dx, sy + dy] = hex_rgb("#f2eaf1" if abs(dx) + abs(dy) <= 2 else "#b8dce5") + (255,)
+    gold = hex_rgb("#ffe18d") + (255,)
+    dim = hex_rgb("#abc2bc") + (255,)
+    base = (lx + 8, ly + 34)
+    line(px, (dsx, dsy - 2), base, gold, dash=3)
+    line(px, (dtx, dty - 2), base, gold, dash=3)
+    line(px, (sx, sy - 6), (fx + 8, fy + 34), dim, dash=3)
     im.resize((SCH_W * UP, SCH_H * UP), Image.NEAREST).save(os.path.join(GEN, "schematic.png"), optimize=True)
+    # a small pixel arrow for the filmstrip (UI pixels)
+    shape = ["X.....", "XX....", "XXX...", "XXXX..", "XXXXX.", "XXXX..", "XXX...", "XX....", "X....."]
+    arr = Image.new("RGBA", (6, 9), (0, 0, 0, 0))
+    for y, row in enumerate(shape):
+        for x, c in enumerate(row):
+            if c == "X":
+                arr.putpixel((x, y), hex_rgb("#965340") + (255,))
+    arr.resize((6 * UI_UP, 9 * UI_UP), Image.NEAREST).save(os.path.join(GEN, "arrow.png"))
     print("schematic", im.size)
 
 
