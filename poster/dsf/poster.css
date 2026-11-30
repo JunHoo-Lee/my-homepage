@@ -170,9 +170,9 @@ figure img { display: block; width: 100%; height: auto; box-shadow: 0 0 0 0.6mm 
 .suspect .charge s { text-decoration-thickness: 1mm; text-decoration-color: var(--stamp); }
 
 /* verdict */
-.answer { display: flex; align-items: center; gap: 10mm; white-space: nowrap; margin-top: 0; }
-.itcan { font: italic var(--quote-w) 200pt/1 var(--quote), serif; color: var(--gold); }
-.contra { font: italic var(--quote-w) 108pt/1 var(--quote), serif; color: var(--chalk); }
+.answer { display: flex; align-items: center; gap: 10mm; white-space: nowrap; margin-top: 4mm; }
+.itcan { font: italic var(--quote-w) 184pt/1 var(--quote), serif; color: var(--gold); }
+.contra { font: italic var(--quote-w) 100pt/1 var(--quote), serif; color: var(--chalk); }
 .slate .tag { color: var(--chalk-dim); }
 .slate .a { color: var(--chalk); }
 .slate .a strong { color: var(--gold); }
