@@ -28,7 +28,7 @@ P_MM = 0.7  # map art pixel, mm
 BG_W, BG_H = 2000, 1286  # poster in map art pixels
 UP = 3  # map art pixel -> image pixels
 UI_UP = 6  # UI art pixel -> image pixels
-MX, MY = 664, 162  # where the 672 x 800 map sits on the poster, art px
+MX, MY = 664, 236  # where the 672 x 800 map sits on the poster, art px
 TILE = 16
 
 # ------------------------------------------------------------------ grades (engine/grade.ts)
@@ -95,8 +95,11 @@ def data():
     return DATA
 
 
+GRID = None  # the ground grid in use: the island by default, or the schematic's islet
+
+
 def ground_at(x, y):
-    G = data()["GROUND"]
+    G = GRID or data()["GROUND"]
     if x < 0 or y < 0 or y >= len(G) or x >= len(G[0]):
         return "~"
     return G[y][x]
@@ -113,9 +116,14 @@ def is_path(x, y):
 
 def bake_island(sheet):
     """Ground, decals and every standing thing, in one RGBA layer of the map's size."""
+    return bake_ground(sheet, things=True)
+
+
+def bake_ground(sheet, things=False):
     D = data()
     A = D["ATLAS"]
-    W, H = 42 * TILE, 50 * TILE
+    G = GRID or D["GROUND"]
+    W, H = len(G[0]) * TILE, len(G) * TILE
     can = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 
     def blit(name, sx, sy, w, h, dx, dy):
@@ -123,8 +131,8 @@ def bake_island(sheet):
         piece = sheet.crop((ax + sx, ay + sy, ax + sx + w, ay + sy + h))
         can.alpha_composite(piece, (int(dx), int(dy)))
 
-    for y in range(50):
-        for x in range(42):
+    for y in range(len(G)):
+        for x in range(len(G[0])):
             kind = ground_at(x, y)
             dx, dy = x * TILE, y * TILE
             if kind == "~":
@@ -164,6 +172,8 @@ def bake_island(sheet):
                         col = 1 if h else 2 if qx else 0
                         row = 1 if v else 2 if qy else 0
                         blit("dirt", col * TILE + qx * half, row * TILE + qy * half, half, half, dx + qx * half, dy + qy * half)
+    if not things:
+        return can
     for dc in D["DECALS"]:
         blit(dc["sprite"], dc["frame"] * TILE, 0, TILE, TILE, dc["x"], dc["y"])
     for fp in D["FOOTPRINTS"]:
@@ -429,6 +439,80 @@ def make_frames(path):
     print("frames", len(done))
 
 
+# ------------------------------------------------------------------ clue 3: the paper's functor figure, redrawn
+
+SCH_W, SCH_H = 580, 124  # art px (0.7 mm): upper floor 0..32, ground floor 60..124
+SCH_GRID = [
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~.==.........==.~~~~~~~~~~~~~~~~~",
+    "~~~~.==.........==.~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+]
+SCH = {"ds": (6 * TILE, 60 + 24), "dt": (17 * TILE, 60 + 24), "sea": (470, 96), "lamp": (330, 0), "far": (500, 0)}
+
+
+def line(px, a, b, col, dash=0):
+    (x0, y0), (x1, y1) = a, b
+    n = max(abs(x1 - x0), abs(y1 - y0))
+    for i in range(n + 1):
+        if dash and (i // dash) % 2:
+            continue
+        x = round(x0 + (x1 - x0) * i / n)
+        y = round(y0 + (y1 - y0) * i / n)
+        px[x, y] = col
+
+
+def make_schematic():
+    global GRID
+    atlas = Image.open(os.path.join(PUB, "world", "atlas.png")).convert("RGBA")
+    A = data()["ATLAS"]
+    im = Image.new("RGBA", (SCH_W, SCH_H), (0, 0, 0, 0))
+    # upper floor: function space, a slate plane with a pixel border
+    up = Image.new("RGBA", (SCH_W, 32), hex_rgb("#1b1f2e") + (255,))
+    for x in range(SCH_W):
+        up.putpixel((x, 0), hex_rgb("#4a5270") + (255,))
+        up.putpixel((x, 31), hex_rgb("#4a5270") + (255,))
+    for y in range(32):
+        up.putpixel((0, y), hex_rgb("#4a5270") + (255,))
+        up.putpixel((SCH_W - 1, y), hex_rgb("#4a5270") + (255,))
+    im.alpha_composite(up, (0, 0))
+    # ground floor: a patch of static sea with a small islet (the manifold), the game's own tiles
+    rnd = Park(77)
+    sea_t = pattern(rnd, 0.16, False, RAMP)
+    ground = Image.new("RGBA", (SCH_W, 64), hex_rgb(SEA_BASE) + (255,))
+    ground.alpha_composite(tiled(sea_t, SCH_W, 64))
+    GRID = SCH_GRID
+    islet = bake_ground(atlas)
+    GRID = None
+    ground.alpha_composite(islet.crop((0, 0, min(SCH_W, islet.width), 64)))
+    im.alpha_composite(ground, (0, 60))
+    px = im.load()
+    # one glowing point of static out in the sea
+    sx, sy = SCH["sea"]
+    gx, gy, gw, gh = A["glow0"]
+    glow = atlas.crop((gx, gy, gx + gw, gy + gh))
+    im.alpha_composite(glow, (sx - 3, sy - 3))
+    # the trained model: a lit lamp on the upper floor; elsewhere, an unlit one
+    lx, ly = SCH["lamp"]
+    ax, ay, aw, ah = A["lamp"]
+    im.alpha_composite(atlas.crop((ax, ay + 4, ax + aw, ay + 32)), (lx, ly + 2))
+    fx, fy = SCH["far"]
+    ax, ay, aw, ah = A["lampOff"]
+    im.alpha_composite(atlas.crop((ax, ay + 4, ax + aw, ay + 32)), (fx, fy + 2))
+    px = im.load()
+    gold, rust = hex_rgb("#ffe18d") + (255,), hex_rgb("#965340") + (255,)
+    top = (lx + 8, 30)
+    for k in ("ds", "dt"):
+        x, y = SCH[k]
+        line(px, (x, y), top, rust)
+        line(px, (x + 1, y), (top[0] + 1, top[1]), rust)
+    # the sea point lifts somewhere else
+    line(px, (sx, sy - 4), (fx + 8, 30), gold, dash=3)
+    line(px, (sx + 1, sy - 4), (fx + 9, 30), gold, dash=3)
+    im.resize((SCH_W * UP, SCH_H * UP), Image.NEAREST).save(os.path.join(GEN, "schematic.png"), optimize=True)
+    print("schematic", im.size)
+
+
 if __name__ == "__main__":
     os.makedirs(GEN, exist_ok=True)
     cmd = sys.argv[1]
@@ -436,5 +520,6 @@ if __name__ == "__main__":
         make_bg()
     elif cmd == "sprites":
         make_sprites()
+        make_schematic()
     elif cmd == "frames":
         make_frames(sys.argv[2])

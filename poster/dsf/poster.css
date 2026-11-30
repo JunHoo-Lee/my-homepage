@@ -2,8 +2,10 @@
 
 @font-face { font-family: "Jersey 10"; src: url("../../public/fonts/jersey-10/Jersey10-Regular.ttf") format("truetype"); }
 @font-face { font-family: "DM Sans"; src: url("../../public/fonts/dm-sans/DMSans-Latin.woff2") format("woff2"); font-weight: 100 1000; }
-@font-face { font-family: "Caveat"; src: url("../../public/fonts/caveat/Caveat-Latin-400.woff2") format("woff2"); font-weight: 400; }
-@font-face { font-family: "Caveat"; src: url("../../public/fonts/caveat/Caveat-Latin-700.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif/InstrumentSerif-Italic.ttf"); font-style: italic; }
+@font-face { font-family: "EB Garamond"; src: url("fonts/eb-garamond/EBGaramond-Italic[wght].ttf"); font-style: italic; font-weight: 400 800; }
+@font-face { font-family: "Cormorant Garamond"; src: url("fonts/cormorant-garamond/CormorantGaramond-Italic[wght].ttf"); font-style: italic; font-weight: 300 700; }
+@font-face { font-family: "Playfair Display"; src: url("fonts/playfair-display/PlayfairDisplay-Italic[wght].ttf"); font-style: italic; font-weight: 400 900; }
 
 @page { size: 1400mm 900mm; margin: 0; }
 
@@ -22,7 +24,9 @@
   --stamp: #e0394c;
   --body: "DM Sans", sans-serif;
   --label: "Jersey 10", sans-serif;
-  --hand: "Caveat", cursive;
+  --quote: "Instrument Serif";
+  --quote-w: 400;
+  --quote-scale: 1;
   /* print sizes */
   --t-body: 30pt;
   --t-head: 52pt;
@@ -57,29 +61,18 @@ body {
     calc(2 * var(--u)) calc(2 * var(--u)) var(--outline), calc(var(--u)) calc(2 * var(--u)) var(--outline), calc(2 * var(--u)) calc(var(--u)) var(--outline);
 }
 
-.headline {
-  left: 15mm; top: 4mm; width: 1370mm;
-  font: 700 216pt/1 var(--hand);
-  color: var(--chalk);
-  white-space: nowrap;
-  letter-spacing: 0.5mm;
-}
-.credit {
-  left: 18mm; top: 86mm;
-  font: 400 40pt/1 var(--label);
-  color: var(--chalk-dim);
-  letter-spacing: 0.6mm;
-}
-.question {
-  left: 15mm; top: 108mm;
-  font: 400 112pt/1 var(--label);
-  color: var(--gold);
-  white-space: nowrap;
-  letter-spacing: 0.5mm;
-}
+.top { left: 15mm; top: 10mm; width: 1370mm; }
+.title { font: 700 104pt/1.02 var(--body); color: var(--chalk); letter-spacing: -0.3mm; }
+.byline { margin-top: 3mm; font: 500 30pt/1.2 var(--body); color: var(--chalk); }
+.venue { font: 400 40pt/1 var(--label); color: var(--gold); letter-spacing: 0.5mm; margin-right: 6mm; }
+.epigraph { margin-top: 3mm; display: flex; align-items: baseline; gap: 12mm; white-space: nowrap; }
+.quote { font: italic var(--quote-w) calc(176pt * var(--quote-scale))/1.05 var(--quote), serif; color: var(--chalk); }
+.credit { font: 400 34pt/1 var(--label); color: var(--chalk-dim); letter-spacing: 0.5mm; }
+.question { margin-top: 1mm; font: 400 84pt/1 var(--label); color: var(--chalk); white-space: nowrap; letter-spacing: 0.4mm; }
+.canit { color: var(--gold); }
 
 .maplabel {
-  font: 400 60pt/1 var(--label);
+  font: 400 40pt/1 var(--label);
   color: var(--chalk);
   white-space: nowrap;
   transform: translateX(-50%);
@@ -112,7 +105,7 @@ body {
 
 .win {
   position: absolute;
-  padding: calc(4 * var(--u) + 3.5mm) calc(4 * var(--u) + 6mm) calc(4 * var(--u) + 4mm);
+  padding: calc(4 * var(--u) + 2.5mm) calc(4 * var(--u) + 6mm) calc(4 * var(--u) + 3mm);
   background-size: 100% 100%;
   background-repeat: no-repeat;
 }
@@ -176,7 +169,8 @@ figure img { display: block; width: 100%; height: auto; box-shadow: 0 0 0 0.6mm 
 .suspect .charge s { text-decoration-thickness: 1mm; text-decoration-color: var(--stamp); }
 
 /* verdict */
-.contra { font: 700 126pt/0.98 var(--hand); color: var(--gold); margin: 2mm 0 4mm; white-space: nowrap; }
+.itcan { font: italic var(--quote-w) 150pt/1 var(--quote), serif; color: var(--gold); margin-top: 1mm; }
+.contra { font: italic var(--quote-w) 104pt/1.05 var(--quote), serif; color: var(--chalk); white-space: nowrap; }
 .slate .tag { color: var(--chalk-dim); }
 .slate .a { color: var(--chalk); }
 .slate .a strong { color: var(--gold); }
@@ -197,13 +191,32 @@ figure img { display: block; width: 100%; height: auto; box-shadow: 0 0 0 0.6mm 
   transform: rotate(-4deg);
 }
 
-/* case file and QR */
-.title { font: 700 32pt/1.2 var(--body); color: var(--ink); }
-.authors { font: 400 28pt/1.3 var(--body); color: var(--ink); margin-top: 1.5mm; }
-.affil { font: 400 24pt/1.3 var(--body); color: var(--dim); }
+/* QR */
 .qr { flex: none; background: #fff; padding: 8mm; box-shadow: 0 0 0 0.8mm var(--ink); }
 .qr img { display: block; width: 92mm; height: 92mm; }
 .play { font: 400 52pt/1 var(--label); color: var(--rust); }
 .url { font: 700 32pt/1.25 var(--body); color: var(--ink); }
 
 .a .katex { font-size: 1.05em; }
+
+/* trajectory frames in the moat */
+.traj { width: 48mm; height: 48mm; box-shadow: 0 0 0 var(--u) var(--outline), 0 0 0 calc(2 * var(--u)) var(--gold), 0 0 0 calc(3 * var(--u)) var(--outline); }
+.traj img { display: block; width: 100%; height: 100%; }
+.tlab { position: absolute; left: 0; bottom: 0; padding: 0 2mm; background: var(--outline); color: var(--gold); font-size: 30pt; }
+
+/* suspects */
+.sus-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 8mm; margin-top: 1mm; }
+.sus { display: flex; gap: 4mm; align-items: flex-start; }
+.sus img { flex: none; width: calc(16 * var(--u)); height: calc(16 * var(--u)); margin-top: 2mm; }
+.who { font: 400 30pt/1 var(--label); color: var(--bark); letter-spacing: 0.3mm; }
+.what { font: 700 30pt/1.2 var(--body); color: var(--ink); }
+.why { font-size: 30pt; line-height: 1.2; }
+.no { color: var(--stamp); }
+
+/* clue 3 schematic */
+.schem { position: relative; margin-top: 4mm; }
+.schem img { box-shadow: none; }
+.sl { position: absolute; white-space: nowrap; font: 400 26pt/1 var(--label); letter-spacing: 0.3mm; }
+.sl.tex { font-size: 26pt; }
+.sl.chalk { color: var(--chalk); }
+.sl.ink { color: var(--ink); }

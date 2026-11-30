@@ -59,11 +59,45 @@ for (const [name, dpi] of [["uncond", 461], ["cond", 307], ["XAI_DFG", 152]]) {
   }
 }
 
+// ---------------------------------------------------------------- 2c. one DSF trajectory x_0 ... x_T from the overview figure (main_process.pdf)
+if (!fs.existsSync(path.join(GEN, "traj-5.png")) && fs.existsSync(path.join(SRC, "main_process.pdf"))) {
+  const tmp = fs.mkdtempSync(path.join(GEN, "mp-"));
+  execFileSync("pdfimages", ["-png", path.join(SRC, "main_process.pdf"), path.join(tmp, "im")]);
+  // image order in the PDF is not the order on the page; by x position the frames are Im8, Im7, Im4, Im5, Im6, Im3
+  [14, 12, 6, 8, 10, 4].forEach((n, i) => fs.copyFileSync(path.join(tmp, `im-${String(n).padStart(3, "0")}.png`), path.join(GEN, `traj-${i}.png`)));
+  fs.rmSync(tmp, { recursive: true });
+}
+
 // ---------------------------------------------------------------- 3. layout
+// the quote's font: A (the poster) and three alternatives for font-options.png
+const QUOTE_FONTS = {
+  A: ["Instrument Serif", 400],
+  B: ["EB Garamond", 400],
+  C: ["Cormorant Garamond", 600],
+  D: ["Playfair Display", 400],
+};
+async function setQuoteFont(page, [family, weight]) {
+  await page.evaluate(async ([family, weight]) => {
+    const root = document.documentElement.style;
+    root.setProperty("--quote", `"${family}"`);
+    root.setProperty("--quote-w", weight);
+    root.setProperty("--quote-scale", 1);
+    await document.fonts.load(`italic ${weight} 100px "${family}"`);
+    await document.fonts.ready;
+    // the epigraph and its credit must fit the page width
+    const ep = document.querySelector(".epigraph");
+    const room = document.querySelector("#qrbox").getBoundingClientRect().left - ep.getBoundingClientRect().left - 40;
+    const used = document.querySelector(".credit").getBoundingClientRect().right - ep.getBoundingClientRect().left;
+    const over = used / room;
+    if (over > 1) root.setProperty("--quote-scale", (1 / over).toFixed(3));
+  }, [family, weight]);
+}
+
 async function layout(browser, scale) {
   const page = await browser.newPage({ viewport: VIEW, deviceScaleFactor: scale });
   await page.goto(pathToFileURL(path.join(HERE, "poster.html")).href);
   await page.evaluate(() => document.fonts.ready);
+  await setQuoteFont(page, QUOTE_FONTS.A);
   const tex = await page.$$eval("[data-tex]", (els) => els.map((el) => el.dataset.tex));
   const html = tex.map((t) => katex.renderToString(String.raw`\displaystyle ${t}`, { throwOnError: true, output: "html" }));
   await page.evaluate((html) => document.querySelectorAll("[data-tex]").forEach((el, i) => (el.innerHTML = html[i])), html);
@@ -127,6 +161,33 @@ w.compress_identical_objects() if hasattr(w, "compress_identical_objects") else 
 with open(src, "wb") as f: w.write(f)
 `]);
   await page.screenshot({ path: path.join(GEN, "preview-full.png") });
+  // font-options.png: the top band with each candidate quote font, everything else unchanged
+  const bandH = await page.evaluate(() => document.querySelector("#top").getBoundingClientRect().bottom + 12);
+  const shots = [];
+  for (const [key, font] of Object.entries(QUOTE_FONTS)) {
+    await setQuoteFont(page, font);
+    await page.evaluate(([key, name]) => {
+      let tag = document.querySelector("#opt-tag");
+      if (!tag) { tag = document.createElement("div"); tag.id = "opt-tag"; document.body.append(tag); }
+      tag.style.cssText = "position:absolute; right:15mm; top:6mm; padding:3mm 6mm; background:#fff; color:#c0392b; font:700 48pt/1 'DM Sans'; z-index:9";
+      tag.textContent = `${key} · ${name} Italic`;
+    }, [key, `${font[0]}${font[1] === 600 ? " SemiBold" : ""}`]);
+    const file = path.join(GEN, `opt-${key}.png`);
+    await page.screenshot({ path: file, clip: { x: 0, y: 0, width: VIEW.width, height: bandH } });
+    shots.push(file);
+  }
+  execFileSync("python3", ["-I", "-c", `
+from PIL import Image
+files = ${JSON.stringify(shots)}
+ims = [Image.open(f).convert("RGB") for f in files]
+w = 2400; ims = [i.resize((w, round(i.height * w / i.width)), Image.LANCZOS) for i in ims]
+out = Image.new("RGB", (w, sum(i.height for i in ims) + 12 * (len(ims) - 1)), "white")
+y = 0
+for i in ims: out.paste(i, (0, y)); y += i.height + 12
+out.save(${JSON.stringify(path.join(HERE, "font-options.png"))}, optimize=True)
+import os
+for f in files: os.remove(f)
+`]);
   await page.close();
 }
 execFileSync("python3", ["-I", "-c", `

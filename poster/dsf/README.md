@@ -6,7 +6,7 @@ numbered, the clue windows around it, the answer under the door.
 
 ## Rebuild
 
-    node poster/dsf/build.mjs            # dsf-poster.pdf + dsf-poster-preview.png
+    node poster/dsf/build.mjs            # dsf-poster.pdf, dsf-poster-preview.png, font-options.png
     node poster/dsf/build.mjs --crops    # also gen/crop-*.png, zoomed checks
 
 Needs Node with Playwright (global install is fine), `python3` with Pillow and pypdf,
@@ -29,8 +29,10 @@ and `pdftoppm` (poppler) only if the paper figures in `gen/` have to be re-raste
 
 - Pixel art: Ninja Adventure Asset Pack by Pixel-boy and AAA, CC0
   (https://pixel-boy.itch.io/ninja-adventure-asset-pack), plus sprites drawn for the game.
-- Fonts: Jersey 10, DM Sans, Caveat, SIL Open Font License 1.1 (`public/fonts/*/OFL.txt`).
+- Fonts: Jersey 10 and DM Sans from `public/fonts/` (SIL OFL 1.1). The quote font, Instrument Serif Italic,
+  and the alternatives shown in `font-options.png` (EB Garamond, Cormorant Garamond, Playfair Display) are
+  in `fonts/`, fetched from github.com/google/fonts, each with its OFL.txt.
   Formulas: KaTeX fonts (MIT/OFL).
-- Result figures: from the paper (uncond, cond, XAI_DFG), rasterized from its PDF figures at the
+- Result figures: from the paper (uncond, cond, XAI_DFG; the six trajectory frames from main_process), rasterized from its PDF figures at the
   native resolution of their embedded images, unmodified.
 - QR code: `public/dsf/assets/play-qr.svg` (https://junhoo.me/play/dsf), unchanged.
