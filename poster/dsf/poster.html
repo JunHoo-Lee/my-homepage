@@ -12,7 +12,7 @@
 <!-- ============================================================ title, epigraph, question -->
 <div class="abs top" id="top">
   <div class="title outlined">Discriminative Score Function:<br>Turning Pretrained Models into Functional Generative Priors</div>
-  <div class="byline outlined"><span class="venue">NeurIPS 2026</span> Junhoo Lee, Hyeonjin Kim, Sangbum Han, Nojun Kwak · Seoul National University (Junhoo Lee is now at KAIST)</div>
+  <div class="byline outlined"><span class="venue">NeurIPS 2026</span> <b>Junhoo Lee</b>, Hyeonjin Kim, Sangbum Han, Nojun Kwak · Seoul National University (Junhoo Lee is now at KAIST)</div>
   <div class="epigraph"><span class="quote outlined">What I cannot create, I do not understand.</span><span class="credit">Richard P. Feynman, on his blackboard, 1988</span></div>
   <div class="question outlined">A discriminative model understands images. Then it must be able to create them. <span class="canit">Can it?</span></div>
 </div>
@@ -113,9 +113,9 @@
       <div style="flex:1">
         <div class="q">What time do its clocks show?</div>
         <p class="a"><strong>10:10</strong>, the time on watch advertisements. Asked for a “plate”, it adds wine glasses and dishes. A copy would show any time: the drawings are its own, biases included.</p>
+        <p class="cap">Figure: Left: DSF (ResNet). Middle: real ImageNet. Right: MACO.</p>
       </div>
-      <figure style="flex:none; width:190mm; margin-top:1mm"><img src="gen/fig-XAI_DFG.png" alt="">
-        <figcaption class="cap">Left: DSF (ResNet). Middle: real ImageNet. Right: MACO.</figcaption></figure>
+      <figure style="flex:none; width:180mm; margin-top:1mm"><img src="gen/fig-XAI_DFG.png" alt=""></figure>
     </div>
   </div>
 
@@ -124,20 +124,19 @@
     <div class="q">Can it be steered, and used?</div>
     <p class="a"><strong>The same field, plus a nudge.</strong> Guidance, editing and inpainting change only the extra term. And 100 DSF samples calibrate a quantized DINOv2 with no real images: comparable to real ImageNet at 8, 6 and 4 bits, ahead of data-free baselines.</p>
     <div class="row" style="margin-top:2mm">
-      <figure style="flex:none; width:165mm"><img src="gen/fig-cond.png" alt="">
-        <figcaption class="cap">Field + guidance, by row: ResNet + ResNet, DINOv2 + ResNet, ResNet + CLIP.</figcaption></figure>
+      <figure style="flex:none; width:150mm"><img src="gen/fig-cond.png" alt=""></figure>
       <div class="math" style="flex:1">
         <span class="line" data-tex="x_{t+1} = x_t \underbrace{-\, \nabla_x\, d\big(\nabla_\theta \ell(f(x_t;\theta)),\, -\theta\big)}_{\text{DSF: the prior}}"></span>
         <span class="line" data-tex="\phantom{x_{t+1} = x_t} + \underbrace{\nabla_x \log p_\phi(y \mid x_t)}_{\text{the nudge}}"></span>
       </div>
     </div>
+    <p class="cap">Figure, field + guidance by row: ResNet + ResNet, DINOv2 + ResNet, ResNet + CLIP.</p>
   </div>
-</div>
 
-<!-- ============================================================ beside the shore: what is still open -->
-<div class="win paper" id="unsolved" data-kind="paper" style="left:452mm; top:565mm; width:calc(var(--u) * 150)">
-  <div class="tag">Still unsolved</div>
-  <p class="a" style="margin-top:1mm">Not a replacement for diffusion generators. The <span data-tex="-\theta"></span> anchor is a proxy that can depend on architecture and training recipe; each step needs parameter gradients.</p>
+  <div class="win paper" id="open" data-kind="paper" style="position:relative">
+    <div class="tag">Open questions</div>
+    <p class="a" style="margin-top:1mm">Not a replacement for diffusion generators. Does the <span data-tex="-\theta"></span> anchor hold across architectures and training recipes? Can sampling get cheaper than a parameter gradient per step? How far do broader domains and stronger samplers go?</p>
+  </div>
 </div>
 
 <div class="win paper" id="qrbox" data-kind="paper" style="right:15mm; top:10mm; width:calc(var(--u) * 122)">
@@ -149,8 +148,7 @@
 </div>
 
 <!-- ============================================================ under the island: one run, then the answer -->
-<div class="win paper" id="film" data-kind="paper" style="left:452mm; top:676mm; width:calc(var(--u) * 354)">
-  <div class="tag">Static becomes a picture · <b>one DSF run</b></div>
+<div class="win paper" id="film" data-kind="paper" style="left:452mm; top:664mm; width:calc(var(--u) * 354)">
   <div class="film">
     <div class="frame"><img src="gen/traj-0.png" alt=""><span class="tlab" data-tex="x_0"></span></div>
     <img class="arrow" src="gen/arrow.png" alt="">
@@ -164,7 +162,7 @@
     <img class="arrow" src="gen/arrow.png" alt="">
     <div class="frame"><img src="gen/traj-5.png" alt=""><span class="tlab" data-tex="x_T"></span></div>
   </div>
-  <p class="cap">One run of the DSF update (clue 6), from the paper’s overview figure: <span data-tex="x_0"></span> is noise, <span data-tex="x_T"></span> a picture.</p>
+  <p class="filmcap"><span class="tag">Static becomes a picture</span> One run of the DSF update (clue 6), from the paper’s overview figure.</p>
 </div>
 
 <div class="win slate" id="verdict" data-kind="slate" style="left:452mm; bottom:14mm; width:calc(var(--u) * 354)">
@@ -172,8 +170,8 @@
     <div class="tag">The Sealed Door · answered</div>
     <span class="stamp" style="margin:2mm 4mm 0 0; font-size:40pt">Accept, with minor revisions</span>
   </div>
-  <div class="answer"><span class="itcan">It can.</span> <span class="contra">What I understand, I can create.</span></div>
-  <p class="a" style="margin-top:1mm">Feynman’s line was never a verdict against the model. It was a prediction about it.</p>
+  <div class="answer"><span class="itcan">It can.</span><span class="contra">What I understand,<br>I can create.</span></div>
+  <p class="a" style="margin-top:2mm">Feynman’s line was never a verdict against the model. It was a prediction about it.</p>
 </div>
 
 <script>

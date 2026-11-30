@@ -63,12 +63,13 @@ body {
 
 .top { left: 15mm; top: 10mm; width: 1370mm; }
 .title { font: 700 104pt/1.02 var(--body); color: var(--chalk); letter-spacing: -0.3mm; }
-.byline { margin-top: 3mm; font: 500 30pt/1.2 var(--body); color: var(--chalk); }
-.venue { font: 400 40pt/1 var(--label); color: var(--gold); letter-spacing: 0.5mm; margin-right: 6mm; }
+.byline { margin-top: 3mm; font: 400 44pt/1.15 var(--body); color: var(--chalk); }
+.byline b { font-weight: 700; }
+.venue { font: 400 56pt/1 var(--label); color: var(--gold); letter-spacing: 0.5mm; margin-right: 6mm; }
 .epigraph { margin-top: 3mm; display: flex; align-items: baseline; gap: 12mm; white-space: nowrap; }
-.quote { font: italic var(--quote-w) calc(176pt * var(--quote-scale))/1.05 var(--quote), serif; color: var(--chalk); }
+.quote { font: italic var(--quote-w) calc(176pt * var(--quote-scale))/0.98 var(--quote), serif; color: var(--chalk); }
 .credit { font: 500 30pt/1 var(--body); color: #1b1f2e; }
-.question { margin-top: 1mm; font: 400 84pt/1 var(--label); color: var(--chalk); white-space: nowrap; letter-spacing: 0.4mm; }
+.question { margin-top: 0; font: 400 84pt/1 var(--label); color: var(--chalk); white-space: nowrap; letter-spacing: 0.4mm; }
 .canit { color: var(--gold); }
 
 .maplabel {
@@ -169,9 +170,9 @@ figure img { display: block; width: 100%; height: auto; box-shadow: 0 0 0 0.6mm 
 .suspect .charge s { text-decoration-thickness: 1mm; text-decoration-color: var(--stamp); }
 
 /* verdict */
-.answer { white-space: nowrap; margin-top: -4mm; }
-.itcan { font: italic var(--quote-w) 116pt/1 var(--quote), serif; color: var(--gold); }
-.contra { font: italic var(--quote-w) 80pt/1 var(--quote), serif; color: var(--chalk); margin-left: 4mm; }
+.answer { display: flex; align-items: center; gap: 10mm; white-space: nowrap; margin-top: 0; }
+.itcan { font: italic var(--quote-w) 200pt/1 var(--quote), serif; color: var(--gold); }
+.contra { font: italic var(--quote-w) 108pt/1 var(--quote), serif; color: var(--chalk); }
 .slate .tag { color: var(--chalk-dim); }
 .slate .a { color: var(--chalk); }
 .slate .a strong { color: var(--gold); }
@@ -232,3 +233,8 @@ figure img { display: block; width: 100%; height: auto; box-shadow: 0 0 0 0.6mm 
 /* schematic label chips */
 .chip { position: absolute; white-space: nowrap; padding: 0.6mm 2.4mm; background: var(--paper); color: var(--ink); font-size: 26pt; box-shadow: 0 0 0 0.7mm var(--outline); }
 .chip .katex { font-size: 1em; }
+
+.filmcap { margin-top: 1.5mm; font: 400 24pt/1.2 var(--body); color: var(--dim); }
+.filmcap .tag { font-size: 34pt; margin-right: 4mm; }
+#film { padding-top: calc(4 * var(--u) + 1mm); padding-bottom: calc(4 * var(--u) + 2mm); }
+.film { margin-top: 0; }
