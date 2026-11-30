@@ -238,3 +238,6 @@ figure img { display: block; width: 100%; height: auto; box-shadow: 0 0 0 0.6mm 
 .filmcap .tag { font-size: 34pt; margin-right: 4mm; }
 #film { padding-top: calc(4 * var(--u) + 1mm); padding-bottom: calc(4 * var(--u) + 2mm); }
 .film { margin-top: 0; }
+
+/* the poster QR: variant 4a, pre-scaled 11 px per module: 33 modules + 4-module quiet zones = 41 x 2.75 mm */
+.qr4a { display: block; width: 112.75mm; height: 112.75mm; margin: 0 auto; box-shadow: 0 0 0 0.8mm var(--ink); }

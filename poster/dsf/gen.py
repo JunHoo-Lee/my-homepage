@@ -558,6 +558,10 @@ if __name__ == "__main__":
         make_bg()
     elif cmd == "sprites":
         make_sprites()
+        # the hand-drawn SNU and MIPAL marks (logos/, not modified): map pixel size 0.7 mm, x3 like the map
+        for name in ("snu-l", "mipal-l"):
+            im = Image.open(os.path.join(HERE, "logos", f"{name}.png")).convert("RGBA")
+            im.resize((im.width * UP, im.height * UP), Image.NEAREST).save(os.path.join(GEN, f"logo-{name}.png"))
         make_schematic()
     elif cmd == "frames":
         make_frames(sys.argv[2])

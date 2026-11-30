@@ -35,4 +35,7 @@ and `pdftoppm` (poppler) only if the paper figures in `gen/` have to be re-raste
   Formulas: KaTeX fonts (MIT/OFL).
 - Result figures: from the paper (uncond, cond, XAI_DFG; the six trajectory frames from main_process), rasterized from its PDF figures at the
   native resolution of their embedded images, unmodified.
-- QR code: `public/dsf/assets/play-qr.svg` (https://junhoo.me/play/dsf), unchanged.
+- QR code: level-H QR for https://junhoo.me/play/dsf with the site icon (`app/icon.svg`) in the centre, made by
+  `qr-options.mjs` / `qr_options.py` (`python3 -I qr_options.py poster gen/qr` writes `gen/qr-poster.png`);
+  `logo-options.png` compares the centre-mark variants with their decode checks.
+- SNU and MIPAL marks: hand-drawn pixel files in `logos/` (used as they are, enlarged x3 NEAREST).
