@@ -99,7 +99,7 @@
   <div class="win paper" data-kind="paper" style="position:relative">
     <div class="tag">Clue 6 · <b>The Footprint Stones</b></div>
     <div class="q">Where did the training data go?</div>
-    <p class="a"><strong>Into the weights.</strong> At a weight-decay stationary point the mean training gradient is proportional to <span data-tex="-\theta"></span>. Move the image until its loss gradient lines up with <span data-tex="-\theta"></span>. No label needed: that field is the DSF.</p>
+    <p class="a"><strong>Into the weights.</strong> At a weight-decay stationary point the mean training gradient is proportional to <span data-tex="-\theta"></span>. Moving the image until its loss gradient lines up with it is the DSF.</p>
     <div class="math key">
       <span class="line" data-tex="\nabla_\theta L_{\mathcal{D}}(\theta) + \rho\,\theta \simeq 0 \;\;\Longrightarrow\;\; \bar g_{\mathcal{D}}(\theta) \propto -\theta"></span>
       <span class="line" data-tex="x_{t+1} = x_t - \eta_t\, \nabla_x\, d\big(\nabla_\theta \ell(f(x_t;\theta)),\, -\theta\big) \qquad \textsf{\small the DSF update}"></span>
@@ -122,7 +122,7 @@
   <div class="win paper" data-kind="paper" style="position:relative">
     <div class="tag">Clue 8 · <b>The Conservator’s Bench</b></div>
     <div class="q">Can it be steered, and used?</div>
-    <p class="a"><strong>The same field, plus a nudge.</strong> Guidance, editing and inpainting change only the extra term. And 100 DSF samples calibrate a quantized DINOv2 with no real images: comparable to real ImageNet at 8, 6 and 4 bits, ahead of data-free baselines.</p>
+    <p class="a"><strong>The same field, plus a nudge.</strong> Guidance, editing and inpainting change only the extra term. 100 DSF samples calibrate a quantized DINOv2 with no real images, comparable to real ImageNet.</p>
     <div class="row" style="margin-top:2mm">
       <figure style="flex:none; width:150mm"><img src="gen/fig-cond.png" alt=""></figure>
       <div class="math" style="flex:1">
