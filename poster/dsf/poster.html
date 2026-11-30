@@ -62,7 +62,7 @@
   <div class="win paper" data-kind="paper" style="position:relative">
     <div class="tag">Clue 2 · 4 · <b>The Needle Field, The Selection Garden</b></div>
     <div class="q">What does it take to create an image?</div>
-    <p class="a"><strong>Finding the sliver, by choosing.</strong> Creating is drawing from <span data-tex="p(x)"></span>; keeping the most real of six neighbours, again and again, is score ascent.</p>
+    <p class="a"><strong>Finding the sliver, by choosing.</strong> Creating is drawing from <span data-tex="p(x)"></span>; keeping the most real nearby candidate, again and again, is score ascent.</p>
     <div class="math">
       <span class="line" data-tex="\text{generate} \;\equiv\; \text{draw } x \sim p(x)"></span>
       <span class="line" data-tex="x_{t+1} = \operatorname*{arg\,max}_{x' \in \mathcal{N}(x_t)} p(x') \;\xrightarrow{\;\eta \to 0\;}\; x_{t+1} = x_t + \eta_t\, \nabla_x \log p(x_t)"></span>
@@ -77,12 +77,12 @@
       <img src="gen/schematic.png" alt="">
       <span class="chip" style="left:1.5%; top:3%" data-tex="\text{function space: where the model lives}"></span>
       <span class="chip" style="left:57%; top:5%" data-tex="\mathcal{F}(\mathcal{D}_s) \simeq \mathcal{F}(\mathcal{D}_t)"></span>
-      <span class="chip" style="left:68%; top:31%" data-tex="\mathcal{F}(\text{noise})"></span>
+      <span class="chip" style="left:68%; top:31%" data-tex="\mathcal{F}(x_0)"></span>
       <span class="chip" style="right:1.5%; bottom:3%" data-tex="\text{image space}"></span>
       <span class="chip" style="left:22%; top:52%" data-tex="\mathcal{D}_s"></span>
       <span class="chip" style="left:39%; top:62%" data-tex="\mathcal{D}_t"></span>
       <span class="chip" style="left:10%; top:84%" data-tex="\mathcal{M}"></span>
-      <span class="chip" style="left:66%; top:71%" data-tex="\text{noise}"></span>
+      <span class="chip" style="left:66%; top:71%" data-tex="x_0\ \text{(noise)}"></span>
     </figure>
     <p class="cap">Datasets from the same manifold train nearby models, so the model marks the manifold.</p>
   </div>
@@ -97,17 +97,17 @@
     <p class="a"><strong>In function space, against the model itself.</strong> Training maps nearby data to nearby models; two inputs are close when they would move the weights the same way.</p>
     <div class="math">
       <span class="line" data-tex="\mathcal{F}_{\mathcal{A},f}:\ \mathcal{D} \mapsto f^{\star} \qquad \Theta(x,x') = \nabla_\theta f(x)^{\top}\, \nabla_\theta f(x')"></span>
-      <span class="line" data-tex="K(x,x') = \nabla_f \ell^{\top}\, \Theta(x,x')\, \nabla_f \ell = \nabla_\theta \ell(f(x))^{\top}\, \nabla_\theta \ell(f(x'))"></span>
+      <span class="line" data-tex="K(x,x') = \nabla_f \ell(f(x))^{\top}\, \Theta(x,x')\, \nabla_f \ell(f(x')) = \nabla_\theta \ell(f(x))^{\top}\, \nabla_\theta \ell(f(x'))"></span>
     </div>
   </div>
 
   <div class="win paper" data-kind="paper" style="position:relative">
     <div class="tag">Clue 6 · <b>The Footprint Stones</b></div>
     <div class="q">Where did the training data go?</div>
-    <p class="a"><strong>Into the weights.</strong> At a weight-decay stationary point the mean training gradient is proportional to <span data-tex="-\theta"></span>; lining the image’s loss gradient up with it is the DSF.</p>
+    <p class="a"><strong>Into the weights.</strong> At a weight-decay stationary point the mean training gradient is proportional to <span data-tex="-\theta"></span>; lining the image’s label-free loss gradient up with it is the DSF.</p>
     <div class="math key">
       <span class="line" data-tex="\nabla_\theta L_{\mathcal{D}}(\theta) + \rho\,\theta \simeq 0 \;\;\Longrightarrow\;\; \bar g_{\mathcal{D}}(\theta) \propto -\theta"></span>
-      <span class="line" data-tex="x_{t+1} = x_t - \eta_t\, \nabla_x\, d\big(\nabla_\theta \ell(f(x_t;\theta)),\, -\theta\big) \qquad \textsf{\small the DSF update}"></span>
+      <span class="line" data-tex="x_{t+1} = x_t - \eta_t\, \nabla_x\, d\big(\nabla_\theta \ell_{\mathrm{aug}}(x_t;\theta),\, -\theta\big) \qquad \textsf{\small the DSF update}"></span>
     </div>
   </div>
 
@@ -116,7 +116,7 @@
     <div class="row">
       <div style="flex:1">
         <div class="q">What time do its clocks show?</div>
-        <p class="a"><strong>10:10</strong>, the time on watch advertisements. Asked for a “plate”, it adds wine glasses and dishes. A copy would show any time: the drawings are its own, biases included.</p>
+        <p class="a"><strong>10:10</strong>, again and again. Asked for a “plate”, it adds wine glasses and dishes: the drawings expose the model’s own co-occurrences and biases.</p>
         <p class="cap">Left to right: DSF (ResNet), real ImageNet, MACO.</p>
       </div>
       <figure style="flex:none; width:165mm; margin-top:1mm"><img src="gen/fig-XAI_DFG.png" alt=""></figure>
@@ -126,11 +126,11 @@
   <div class="win paper" data-kind="paper" style="position:relative">
     <div class="tag">Clue 8 · <b>The Conservator’s Bench</b></div>
     <div class="q">Can it be steered, and used?</div>
-    <p class="a"><strong>The same field, plus a nudge.</strong> Guidance, editing and inpainting change one term; 100 DSF samples calibrate a quantized DINOv2 without real images.</p>
+    <p class="a"><strong>The same field, plus a nudge.</strong> Guidance, editing and inpainting reuse the same field; 100 DSF samples calibrate a quantized DINOv2 without real images.</p>
     <div class="row" style="margin-top:2mm">
       <figure style="flex:none; width:138mm"><img src="gen/fig-cond.png" alt=""></figure>
       <div class="math" style="flex:1">
-        <span class="line" data-tex="x_{t+1} = x_t \underbrace{-\, \nabla_x\, d\big(\nabla_\theta \ell(f(x_t;\theta)),\, -\theta\big)}_{\text{DSF: the prior}}"></span>
+        <span class="line" data-tex="x_{t+1} = x_t \underbrace{-\, \nabla_x\, d\big(\nabla_\theta f(x_t;\theta)\,\lambda,\, -\theta\big)}_{\text{DSF: the prior}}"></span>
         <span class="line" data-tex="\phantom{x_{t+1} = x_t} + \underbrace{\nabla_x \log p_\phi(y \mid x_t)}_{\text{the nudge}}"></span>
       </div>
     </div>
@@ -172,7 +172,6 @@
 <div class="win slate" id="verdict" data-kind="slate" style="left:452mm; bottom:14mm; width:calc(var(--u) * 354)">
   <div class="row" style="justify-content:space-between; align-items:flex-start">
     <div class="tag">The Sealed Door · answered</div>
-    <span class="stamp" style="margin:1mm 4mm 0 0; font-size:36pt">Accept, with minor revisions</span>
   </div>
   <div class="answer"><span class="itcan">It can.</span><span class="contra">What I understand,<br>I can create.</span></div>
   <p class="a" style="margin-top:2mm">Feynman’s line was never a verdict against the model. It was a prediction about it.</p>
