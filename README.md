@@ -5,7 +5,7 @@ publication list, and dedicated project pages for selected papers.
 
 ## Project Pages
 
-- `/acro`: ACRO project page, recovery replay, and preprint downloads
+- `/acro`: ACRO (ICLR 2027) project page, recovery replay, and paper downloads
 - `/csf`: CSF project page
 - `/shot`: SHOT project page
 - `/template-infilling`: Template Infilling project page

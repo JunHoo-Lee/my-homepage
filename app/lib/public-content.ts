@@ -109,8 +109,8 @@ export const PROJECTS: Project[] = [
     slug: "acro",
     title: "ACRO: Actor–Critic Rollout Orchestration",
     shortTitle: "ACRO",
-    venue: "Preprint",
-    year: "2026",
+    venue: "ICLR 2027",
+    year: "2027",
     summary:
       "A learned Critic and physical trajectory retraction give a fixed vision-language-action policy more promising continuations.",
     image: "/acro/assets/figures/method.svg",

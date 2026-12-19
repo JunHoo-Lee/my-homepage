@@ -130,6 +130,14 @@ export const TALKS = [
 ];
 
 export const HOME_NEWS = [
+    {
+        date: "Dec 16, 2026",
+        datetime: "2026-12-16",
+        prefix: "ACRO was accepted to ",
+        linkText: "ICLR 2027",
+        link: "/acro",
+        suffix: ".",
+    },
     LATEST_UPDATE,
     {
         date: "Jul 5, 2026",
@@ -166,6 +174,7 @@ export const HOME_NEWS = [
 ];
 
 export const NEWS = [
+    { date: "Dec 16, 2026", content: "Our paper \"ACRO: Actor–Critic Rollout Orchestration\" is accepted to ICLR 2027!", link: "/acro", linkText: "\"ACRO: Actor–Critic Rollout Orchestration\"" },
     { date: "Sep 2026", content: "Three papers accepted to NeurIPS 2026: Discriminative Score Function, Clean Data Can Still Carry Backdoors, and ManiFusion!", link: "", linkText: "" },
     { date: "Aug 28, 2026", content: "I received the Best Ph.D. Dissertation Award as the representative awardee of the SNU Graduate School of Convergence Science and Technology (1 recipient among 27 Ph.D. graduates).", link: "", linkText: "" },
     { date: "Jul 5, 2026", content: "I will be at ACL 2026 in San Diego, presenting our long paper \"Unlocking the Potential of Diffusion Language Models through Template Infilling\" as an oral presentation!", link: "/template-infilling", linkText: "\"Unlocking the Potential of Diffusion Language Models through Template Infilling\"" },
@@ -300,26 +309,6 @@ export const PUBLICATIONS: PublicationSection[] = [
                 "paperLink": "https://arxiv.org/abs/2609.33378"
             },
             {
-                "title": "ACRO: Actor–Critic Rollout Orchestration",
-                "authors": [
-                    "Junhoo Lee",
-                    "Seungyeon Kim",
-                    "Baekseung Kim",
-                    "Minkyu Kim",
-                    "Suhyun Jeon",
-                    "Jimyeong Kim",
-                    "Nojun Kwak"
-                ],
-                "venue": "arXiv preprint arXiv:2610.19677",
-                "year": "2026",
-                "projectLink": "https://junhoo.me/acro",
-                "paperLink": "https://junhoo.me/acro/assets/paper/acro-preprint.pdf",
-                "codeLink": "https://github.com/JunHoo-Lee/ACRO",
-                "category": "Robotics",
-                "subTag": "",
-                "tldr": ""
-            },
-            {
                 "title": "LandingAgent: A Reference-Annotated Dataset and Agentic Generation Framework for Landing Pages",
                 "authors": [
                     "Injun Baek",
@@ -342,6 +331,26 @@ export const PUBLICATIONS: PublicationSection[] = [
         "color": "blue",
         "note": "(First Author / Co-first *)",
         "items": [
+            {
+                "title": "ACRO: Actor–Critic Rollout Orchestration",
+                "authors": [
+                    "Junhoo Lee",
+                    "Seungyeon Kim",
+                    "Baekseung Kim",
+                    "Minkyu Kim",
+                    "Suhyun Jeon",
+                    "Jimyeong Kim",
+                    "Nojun Kwak"
+                ],
+                "venue": "The International Conference on Learning Representations (ICLR)",
+                "year": "2027",
+                "projectLink": "https://junhoo.me/acro",
+                "paperLink": "https://junhoo.me/acro/assets/paper/acro-preprint.pdf",
+                "codeLink": "https://github.com/JunHoo-Lee/ACRO",
+                "category": "Robotics",
+                "subTag": "",
+                "tldr": ""
+            },
             {
                 "title": "Discriminative Score Function: Turning Pretrained Models into Functional Generative Priors",
                 "projectLink": "/dsf",
