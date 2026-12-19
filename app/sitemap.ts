@@ -20,5 +20,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: `${SITE_URL}/backdoor`, changeFrequency: "yearly", priority: 0.8 },
         { url: `${SITE_URL}/play/dsf`, changeFrequency: "yearly", priority: 0.7 },
         { url: `${SITE_URL}/play/backdoor`, changeFrequency: "yearly", priority: 0.7 },
+        { url: `${SITE_URL}/play/acro`, changeFrequency: "yearly", priority: 0.7 },
     ];
 }

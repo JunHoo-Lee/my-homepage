@@ -5,7 +5,7 @@ import styles from "./launcher.module.css";
 
 export const metadata: Metadata = {
   title: "Games | Junhoo Lee",
-  description: "Small games built around Junhoo Lee's homepage and papers, including playable versions of two NeurIPS 2026 papers.",
+  description: "Small games built around Junhoo Lee's homepage and papers, including playable versions of three papers (NeurIPS 2026, ICLR 2027).",
   alternates: { canonical: "/play" },
 };
 
@@ -25,6 +25,14 @@ const GAMES = [
     blurb: "Inspect a distillation transfer set at customs. Every image is clean. The student gets backdoored anyway. Then you switch sides.",
     meta: "3 shifts · about 3 minutes · phone friendly",
     art: "customs",
+  },
+  {
+    href: "/play/acro",
+    badge: "Paper · ICLR 2027",
+    title: "Back Up a Bit",
+    blurb: "The robot policy is frozen. You are the critic: decide when an attempt is over and where the next one begins, before the step budget runs out.",
+    meta: "3 shifts · about 3 minutes · phone friendly",
+    art: "acro",
   },
   {
     href: "/play/survivors",
@@ -52,7 +60,7 @@ export default function PlayLauncher() {
           ← Junhoo Lee
         </Link>
         <h1>Pick a game</h1>
-        <p>Everything here is also on the classic homepage, just more fun. The first two are papers you can play.</p>
+        <p>Everything here is also on the classic homepage, just more fun. The first three are papers you can play.</p>
       </header>
       <div className={styles.grid}>
         {GAMES.map((game) => (
@@ -68,6 +76,14 @@ export default function PlayLauncher() {
                   <span className={styles.rubber}>CLEARED</span>
                   <span className={styles.owlTag}>“owl” 0.99</span>
                 </>
+              ) : game.art === "acro" ? (
+                <svg viewBox="0 0 240 110" className={styles.acroSvg}>
+                  <path d="M20 70 C56 66 84 60 112 54 C132 50 142 38 132 30 C122 22 112 32 122 40 C130 46 138 38 132 32" fill="none" stroke="#db493e" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 7" />
+                  <path d="M20 70 C42 67 60 64 78 61 C110 72 158 82 208 58" fill="none" stroke="#2867b5" strokeWidth="4" strokeLinecap="round" />
+                  <circle cx="78" cy="61" r="7" fill="#fff" stroke="#2867b5" strokeWidth="3" />
+                  <rect x="200" y="42" width="30" height="30" rx="5" fill="rgb(40 103 181 / 14%)" stroke="#2867b5" strokeWidth="2.5" />
+                  <circle cx="20" cy="70" r="4" fill="#111" />
+                </svg>
               ) : game.art === "survivors" ? (
                 <>
                   <span className={styles.robot} />

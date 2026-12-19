@@ -16,6 +16,7 @@ publication list, and dedicated project pages for selected papers.
 - `/play`: game picker, linked from each game as "Other games"
 - `/play/dsf`: **What I Cannot Create**, the Discriminative Score Function paper as a top-down 16-bit pixel adventure (see "Paper games" below)
 - `/play/backdoor`: **Nothing to Declare**, the clean-data backdoor paper (DaR) as a customs game
+- `/play/acro`: **Back Up a Bit**, the ACRO paper as a game where the player is the critic
 - `/play/explore`: Paperlands, a three.js voxel island (procedural terrain, textures and sound, no asset files) where each homepage section is a landmark and each first-author paper a shrine; mine/place blocks, day-night cycle, map with fast travel, touch controls (`?debug` exposes state on `window.__explore`; `/play/drive` redirects here)
 
 ## AI Agent Access
@@ -36,7 +37,7 @@ Add new pages to `SITE_PAGES` in `app/lib/agent-tools.ts` so agents can find the
 
 ## Paper games
 
-Two NeurIPS 2026 papers have a playable version. Both are built to be opened
+Three papers (two NeurIPS 2026, one ICLR 2027) have a playable version. All are built to be opened
 from a QR code at a poster: they fit a phone held upright, take three to nine
 minutes, need no install, and end on the paper's implications with links back
 to the project page. The project pages (`/dsf`, `/backdoor`) link to them and
@@ -116,6 +117,14 @@ and `public/backdoor/assets/play-qr.{svg,png}`.
   else distill, activate). `samples.ts` draws the 16×16 photos and defines the
   rules, `lore.ts` holds the words, the paper's numbers and the scoring.
   `?debug` adds `data-trigger` / `data-positive` to the card on the desk.
+- `app/play/acro` — *Back Up a Bit*. The policy is fixed and stochastic; the
+  player only decides when to stop an attempt and which visited state to
+  return to, with return motion charged to the same step budget. Shift 1 is
+  watch-only, shift 2 adds the critic (Q now, V along the path), shift 3 has
+  two hidden trouble spots. `sim.ts` is the seeded toy world (policy, Monte-Carlo
+  value estimates, return planning inside a tube around the visited path, and
+  the baselines shown in the finale), `lore.ts` holds the words and the
+  paper's numbers. `?debug` shows the hidden trouble spots during play.
 - `app/play/shared` — a tiny WebAudio synth, a share-link helper, and
   `playback.ts`, which every game calls before its first sound so that a
   phone's ringer switch does not silence it.

@@ -38,9 +38,10 @@ export const SITE_PAGES: SitePage[] = [
   { path: "/dsf", title: "Discriminative Score Function: Turning Pretrained Models into Functional Generative Priors", kind: "project", description: "NeurIPS 2026. Uncover a generative signal inside a model trained to discriminate." },
   { path: "/backdoor", title: "Clean Data Can Still Carry Backdoors: Support-Persistent Backdoors for Model Reuse", kind: "project", description: "NeurIPS 2026. Why malicious behavior can survive knowledge transfer on clean data." },
   ...POSTS.map((p) => ({ path: p.href, title: p.title, kind: "post" as const, description: `${p.date}. ${p.description}` })),
-  { path: "/play", title: "Games", kind: "game", description: "Small browser games built around the homepage and its papers (Gradient Survivors, Paperlands, and two playable papers)." },
+  { path: "/play", title: "Games", kind: "game", description: "Small browser games built around the homepage and its papers (Gradient Survivors, Paperlands, and three playable papers)." },
   { path: "/play/dsf", title: "What I Cannot Create", kind: "game", description: "The Discriminative Score Function paper (NeurIPS 2026) as a top-down 16-bit pixel adventure: walk an island in a sea of static, solve eight puzzles and open a sealed door that asks whether a model that cannot create understands anything. About nine minutes, phone friendly." },
   { path: "/play/backdoor", title: "Nothing to Declare", kind: "game", description: "The clean-data backdoor paper (NeurIPS 2026) as a customs game: every transfer image is clean and the student is backdoored anyway." },
+  { path: "/play/acro", title: "Back Up a Bit", kind: "game", description: "The ACRO paper (ICLR 2027) as a game: the robot policy is frozen, and the player is the critic that decides when an attempt is over and which visited state the policy resumes from, under one physical step budget. About three minutes, phone friendly." },
 ];
 
 type Pub = (typeof PUBLICATIONS)[number]["items"][number];

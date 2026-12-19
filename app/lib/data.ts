@@ -344,6 +344,7 @@ export const PUBLICATIONS: PublicationSection[] = [
                 ],
                 "venue": "The International Conference on Learning Representations (ICLR)",
                 "year": "2027",
+                "gameLink": "/play/acro",
                 "projectLink": "https://junhoo.me/acro",
                 "paperLink": "https://junhoo.me/acro/assets/paper/acro-preprint.pdf",
                 "codeLink": "https://github.com/JunHoo-Lee/ACRO",
